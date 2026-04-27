@@ -1,0 +1,1659 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Karena-MLLB | ملكة الميدان</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cinzel:wght@400;600;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --gold: #c9962a;
+  --gold-light: #f0c040;
+  --gold-bright: #ffe066;
+  --blue-deep: #0a1628;
+  --blue-royal: #1a3060;
+  --blue-mid: #2255aa;
+  --crimson: #8b1a1a;
+  --cream: #f5e6c8;
+  --white: #fff8ee;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { background: var(--blue-deep); color: var(--cream); font-family: 'Amiri', serif; overflow-x: hidden; cursor: none; }
+
+/* ===== DRAGON CURSOR ===== */
+#dragon-cursor {
+  position: fixed;
+  pointer-events: none;
+  z-index: 99999;
+  top: 0; left: 0;
+  width: 56px; height: 56px;
+  transform: translate(-50%, -50%);
+  transition: transform 0.04s linear;
+  will-change: left, top;
+}
+#dragon-cursor svg { width: 56px; height: 56px; overflow: visible; }
+@keyframes dragonBreath {
+  0%,100% { filter: drop-shadow(0 0 6px #ff6600cc) drop-shadow(0 0 18px #ffaa0088); }
+  50% { filter: drop-shadow(0 0 14px #ff3300ff) drop-shadow(0 0 30px #ff880099) drop-shadow(0 0 50px #ffcc0055); }
+}
+#dragon-cursor { animation: dragonBreath 1.8s ease-in-out infinite; }
+
+#cursor-ring {
+  position: fixed;
+  pointer-events: none;
+  z-index: 99997;
+  width: 80px; height: 80px;
+  border: 1.5px solid rgba(255,150,0,0.25);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  transition: left 0.18s ease, top 0.18s ease;
+  animation: ringPulse 2.5s ease-in-out infinite;
+}
+@keyframes ringPulse {
+  0%,100% { border-color: rgba(255,100,0,0.2); box-shadow: 0 0 8px rgba(255,100,0,0.15); }
+  50% { border-color: rgba(255,200,0,0.5); box-shadow: 0 0 20px rgba(255,200,0,0.3); }
+}
+
+.fire-particle {
+  position: fixed;
+  pointer-events: none;
+  z-index: 99998;
+  border-radius: 50%;
+  animation: fireTrail var(--dur, 0.6s) ease-out forwards;
+}
+@keyframes fireTrail {
+  0% { opacity: 1; transform: scale(1) translate(0,0); }
+  100% { opacity: 0; transform: scale(0.05) translate(var(--dx,0px), var(--dy,-30px)); }
+}
+
+/* Dragon scales shimmer */
+@keyframes scaleShimmer {
+  0%,100% { opacity: 0.6; }
+  50% { opacity: 1; }
+}
+
+/* Dragon eye glow */
+@keyframes eyeGlow {
+  0%,100% { filter: brightness(1); }
+  50% { filter: brightness(1.8) drop-shadow(0 0 4px #ffee00); }
+}
+
+@media (max-width: 768px) {
+  body { cursor: auto; }
+  #dragon-cursor, #cursor-ring { display: none; }
+}
+
+/* ===== PARTICLES ===== */
+#particles { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+.particle { position: absolute; border-radius: 50%; animation: floatP linear infinite; opacity: 0; }
+@keyframes floatP {
+  0% { transform: translateY(100vh) rotate(0deg) scale(0); opacity: 0; }
+  10% { opacity: 0.9; transform: translateY(85vh) rotate(72deg) scale(1); }
+  90% { opacity: 0.5; }
+  100% { transform: translateY(-10vh) rotate(720deg) scale(0.3); opacity: 0; }
+}
+
+/* Magical sparks */
+.spark { position: fixed; pointer-events: none; z-index: 99996; border-radius: 50%; animation: sparkFade 0.8s ease-out forwards; }
+@keyframes sparkFade { 0%{opacity:1;transform:scale(1) translate(0,0);} 100%{opacity:0;transform:scale(0) translate(var(--sdx),var(--sdy));} }
+
+/* ===== NAV ===== */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 500;
+  padding: 16px 24px;
+  display: flex; align-items: center; justify-content: space-between;
+  background: linear-gradient(180deg, rgba(10,22,40,0.98) 0%, transparent 100%);
+  backdrop-filter: blur(24px);
+  border-bottom: 1px solid rgba(201,150,42,0.08);
+  transition: padding 0.3s, border-color 0.3s;
+}
+nav.scrolled { padding: 10px 24px; background: rgba(10,22,40,0.99); border-bottom-color: rgba(201,150,42,0.25); }
+.nav-logo {
+  font-family: 'Cinzel Decorative', cursive;
+  font-size: clamp(0.85rem, 2.5vw, 1.1rem);
+  background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  letter-spacing: 0.1em;
+  animation: logoShimmer 4s ease infinite;
+}
+@keyframes logoShimmer {
+  0%,100%{filter:drop-shadow(0 0 0px transparent);}
+  50%{filter:drop-shadow(0 0 8px rgba(255,224,102,0.4));}
+}
+.nav-links { display: flex; gap: 20px; list-style: none; }
+.nav-links a { color: rgba(245,230,200,0.65); text-decoration: none; font-family: 'Cinzel', serif; font-size: 0.72rem; letter-spacing: 0.12em; transition: color 0.25s, text-shadow 0.25s; cursor: none; position: relative; }
+.nav-links a::after { content:''; position:absolute; bottom:-3px; left:0; right:0; height:1px; background:var(--gold-light); transform:scaleX(0); transition:transform 0.3s; }
+.nav-links a:hover { color: var(--gold-light); text-shadow: 0 0 12px rgba(255,200,64,0.5); }
+.nav-links a:hover::after { transform:scaleX(1); }
+.mobile-nav-btns { display: none; gap: 8px; }
+.mob-btn { background: rgba(201,150,42,0.12); border: 1px solid rgba(201,150,42,0.25); color: var(--gold-light); font-size: 1.1rem; width: 40px; height: 40px; border-radius: 8px; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; }
+.mob-btn:hover { background: rgba(201,150,42,0.25); transform: scale(1.05); }
+@media (max-width: 768px) { .nav-links { display: none; } .mobile-nav-btns { display: flex; } }
+
+/* ===== HERO ===== */
+#hero {
+  position: relative; min-height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden; z-index: 1; padding-top: 70px;
+}
+.hero-bg {
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 60% 40%, #1e3a6e 0%, #0a1628 55%, #000 100%);
+}
+.hero-bg::before {
+  content: ''; position: absolute; inset: 0;
+  background-image:
+    repeating-linear-gradient(0deg, transparent, transparent 80px, rgba(201,150,42,0.03) 80px, rgba(201,150,42,0.03) 81px),
+    repeating-linear-gradient(90deg, transparent, transparent 80px, rgba(201,150,42,0.03) 80px, rgba(201,150,42,0.03) 81px);
+}
+/* Animated aurora */
+.aurora {
+  position: absolute; inset: 0; pointer-events: none; overflow: hidden;
+}
+.aurora-band {
+  position: absolute; width: 200%; height: 300px;
+  border-radius: 50%;
+  filter: blur(80px);
+  animation: auroraDrift linear infinite;
+  opacity: 0.15;
+}
+@keyframes auroraDrift {
+  0%{ transform: translateX(-50%) translateY(0) rotate(0deg); }
+  50%{ transform: translateX(-30%) translateY(-40px) rotate(5deg); }
+  100%{ transform: translateX(-50%) translateY(0) rotate(0deg); }
+}
+
+.rays { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+.ray {
+  position: absolute; width: 1px; height: 75vh;
+  background: linear-gradient(to top, transparent 0%, rgba(201,150,42,0.08) 50%, transparent 100%);
+  transform-origin: bottom center;
+  animation: rayRotate linear infinite;
+}
+@keyframes rayRotate { from { transform: rotate(var(--angle)); } to { transform: rotate(calc(var(--angle) + 360deg)); } }
+
+.hero-content {
+  position: relative; z-index: 2;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 60px;
+  max-width: 1200px; width: 90%; align-items: center;
+}
+.hero-text { animation: slideInRight 1.2s cubic-bezier(0.22,1,0.36,1) forwards; opacity: 0; }
+@keyframes slideInRight { from { transform: translateX(80px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 10px;
+  background: linear-gradient(135deg, rgba(201,150,42,0.2), rgba(201,150,42,0.05));
+  border: 1px solid rgba(201,150,42,0.4);
+  padding: 8px 22px; border-radius: 40px;
+  font-family: 'Cinzel', serif; font-size: 0.75rem; letter-spacing: 0.3em; color: var(--gold-light);
+  margin-bottom: 28px;
+  animation: pulseGlow 2.2s ease-in-out infinite;
+  position: relative; overflow: hidden;
+}
+.hero-badge::before {
+  content:''; position:absolute; inset:0;
+  background: linear-gradient(90deg, transparent, rgba(255,224,102,0.15), transparent);
+  animation: badgeSweep 2.5s ease-in-out infinite;
+}
+@keyframes badgeSweep { 0%{transform:translateX(-100%);} 100%{transform:translateX(200%);} }
+@keyframes pulseGlow { 0%,100%{box-shadow:0 0 10px rgba(201,150,42,0.2);} 50%{box-shadow:0 0 30px rgba(201,150,42,0.55);} }
+
+.hero-title {
+  font-family: 'Cinzel Decorative', cursive;
+  font-size: clamp(2rem, 5vw, 4rem); font-weight: 900; line-height: 1.1;
+  background: linear-gradient(135deg, var(--gold-bright) 0%, var(--gold) 40%, var(--gold-light) 70%, #fff8d0 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  margin-bottom: 16px;
+  animation: titleGlow 3s ease-in-out infinite;
+}
+@keyframes titleGlow {
+  0%,100%{filter:drop-shadow(0 0 0 transparent);}
+  50%{filter:drop-shadow(0 2px 16px rgba(255,224,102,0.4));}
+}
+.hero-subtitle { font-family: 'Cinzel', serif; font-size: clamp(0.85rem, 2vw, 1.1rem); color: var(--gold-light); letter-spacing: 0.2em; margin-bottom: 24px; }
+.hero-desc { font-size: clamp(0.95rem, 2vw, 1.1rem); line-height: 1.9; color: rgba(245,230,200,0.85); margin-bottom: 40px; }
+
+.btn-group { display: flex; gap: 16px; flex-wrap: wrap; }
+.btn-primary {
+  display: inline-flex; align-items: center; gap: 10px;
+  background: linear-gradient(135deg, #d4a030 0%, #8b6914 50%, #d4a030 100%);
+  background-size: 200%;
+  color: #0a0a0a; font-family: 'Cinzel', serif; font-weight: 700;
+  font-size: clamp(0.8rem, 2vw, 0.9rem);
+  padding: 14px 28px; border-radius: 4px; border: none; cursor: none;
+  animation: shimmerBtn 2.5s ease infinite;
+  box-shadow: 0 4px 20px rgba(201,150,42,0.4), inset 0 1px 0 rgba(255,255,200,0.3);
+  transition: transform 0.2s, box-shadow 0.2s;
+  letter-spacing: 0.1em; text-decoration: none; position: relative; overflow: hidden;
+}
+.btn-primary::after { content:''; position:absolute; inset:-1px; background:linear-gradient(135deg,rgba(255,255,200,0.15),transparent); border-radius:4px; }
+.btn-primary:hover { transform: translateY(-3px) scale(1.02); box-shadow: 0 10px 35px rgba(201,150,42,0.65); }
+@keyframes shimmerBtn { 0%,100%{background-position:0% 50%;} 50%{background-position:100% 50%;} }
+
+.btn-secondary {
+  display: inline-flex; align-items: center; gap: 10px;
+  background: transparent; color: var(--gold-light);
+  font-family: 'Cinzel', serif; font-weight: 600;
+  font-size: clamp(0.8rem, 2vw, 0.9rem);
+  padding: 13px 28px; border-radius: 4px;
+  border: 1px solid rgba(201,150,42,0.5);
+  cursor: none; text-decoration: none; letter-spacing: 0.1em;
+  transition: all 0.3s;
+}
+.btn-secondary:hover { background: rgba(201,150,42,0.12); border-color: var(--gold-light); transform: translateY(-2px); }
+
+.hero-image-wrap {
+  position: relative;
+  animation: floatImage 5s ease-in-out infinite, fadeInLeft 1.2s 0.3s cubic-bezier(0.22,1,0.36,1) forwards;
+  opacity: 0; display: flex; justify-content: center;
+}
+@keyframes floatImage { 0%,100%{transform:translateY(0px);} 50%{transform:translateY(-20px);} }
+@keyframes fadeInLeft { from{transform:translateX(-60px);opacity:0;} to{transform:translateX(0);opacity:1;} }
+
+.hero-img-frame {
+  position: relative; display: inline-block;
+}
+.hero-img-frame::before {
+  content:''; position:absolute; inset:-4px;
+  background: conic-gradient(from 0deg, var(--gold-bright), var(--blue-mid), var(--gold), var(--crimson), var(--gold-bright));
+  border-radius: 14px;
+  animation: borderSpin 4s linear infinite;
+  z-index: -1;
+}
+@keyframes borderSpin { to { transform: rotate(360deg); } }
+.hero-img-frame::after {
+  content:''; position:absolute; inset:4px;
+  background: var(--blue-deep);
+  border-radius: 10px;
+  z-index: 0;
+}
+.hero-img { width:100%; max-width:420px; border-radius:10px; display:block; position:relative; z-index:1; filter:drop-shadow(0 20px 60px rgba(0,0,0,0.8)); }
+
+.hero-orb { position:absolute; border-radius:50%; filter:blur(70px); pointer-events:none; animation:orbPulse 4s ease-in-out infinite alternate; }
+@keyframes orbPulse { from{opacity:0.25;transform:scale(0.85);} to{opacity:0.55;transform:scale(1.15);} }
+
+/* Floating runes around hero */
+.rune { position:absolute; font-size:1.4rem; animation:runeDrift ease-in-out infinite; opacity:0.25; pointer-events:none; }
+@keyframes runeDrift { 0%,100%{transform:translateY(0) rotate(0deg);} 50%{transform:translateY(-15px) rotate(10deg);} }
+
+@media (max-width: 768px) {
+  .hero-content { grid-template-columns:1fr; gap:30px; text-align:center; }
+  .hero-image-wrap { order:-1; }
+  .hero-img { max-width:280px; }
+  .btn-group { justify-content:center; }
+  #hero { padding-top:80px; }
+}
+
+/* ===== DIVIDER ===== */
+.divider { display:flex; align-items:center; justify-content:center; gap:20px; padding:40px 20px; position:relative; z-index:1; }
+.divider-line { flex:1; max-width:300px; height:1px; background:linear-gradient(90deg, transparent, var(--gold), transparent); }
+.divider-icon { color:var(--gold); font-size:1.5rem; animation:spinSlow 8s linear infinite; }
+@keyframes spinSlow { to{transform:rotate(360deg);} }
+
+/* ===== GALLERY ===== */
+#gallery { position:relative; z-index:1; padding:60px 20px; }
+.section-header { text-align:center; margin-bottom:50px; }
+.section-label { font-family:'Cinzel',serif; font-size:0.75rem; letter-spacing:0.4em; color:var(--gold); text-transform:uppercase; margin-bottom:14px; display:block; }
+.section-title { font-family:'Cinzel Decorative',cursive; font-size:clamp(1.5rem,4vw,3rem); background:linear-gradient(135deg,var(--gold-bright),var(--gold-light)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+
+.gallery-masonry { max-width:1100px; margin:0 auto; columns:3; column-gap:16px; }
+@media (max-width:768px) { .gallery-masonry { columns:2; column-gap:10px; } }
+@media (max-width:480px) { .gallery-masonry { columns:1; } }
+
+.gallery-item {
+  break-inside:avoid; margin-bottom:16px;
+  position:relative; overflow:hidden; border-radius:10px;
+  cursor:none;
+  transform:translateY(70px) scale(0.94);
+  opacity:0; transition:transform 0.8s cubic-bezier(0.22,1,0.36,1), opacity 0.8s;
+  border:1px solid rgba(201,150,42,0.12);
+}
+.gallery-item.in-view { transform:translateY(0) scale(1); opacity:1; }
+.gallery-item::before { content:''; position:absolute; inset:0; background:linear-gradient(135deg,rgba(201,150,42,0.18),rgba(26,48,96,0.35)); opacity:0; transition:opacity 0.4s; z-index:1; }
+.gallery-item:hover::before { opacity:1; }
+.gallery-item:hover img { transform:scale(1.08); filter:brightness(1.12) saturate(1.3); }
+.gallery-item img { width:100%; display:block; border-radius:10px; transition:transform 0.7s cubic-bezier(0.22,1,0.36,1), filter 0.4s; }
+.gallery-item video { width:100%; display:block; border-radius:10px; }
+.gallery-overlay {
+  position:absolute; bottom:0; left:0; right:0;
+  background:linear-gradient(to top, rgba(0,0,0,0.9) 0%, transparent 100%);
+  padding:28px 12px 12px; z-index:2;
+  font-family:'Cinzel',serif; font-size:clamp(0.65rem,2vw,0.82rem); color:var(--gold-light);
+  letter-spacing:0.1em; text-align:center;
+  opacity:0; transition:opacity 0.4s;
+}
+.gallery-item:hover .gallery-overlay { opacity:1; }
+@media (max-width:768px) { .gallery-overlay { opacity:1; padding:16px 8px 8px; font-size:0.62rem; } }
+
+/* ===== FEATURES ===== */
+#features { position:relative; z-index:1; padding:60px 20px; background:linear-gradient(180deg,transparent,rgba(10,22,40,0.8),transparent); }
+.features-grid { max-width:1100px; margin:0 auto; display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:20px; }
+.feature-card {
+  background:linear-gradient(135deg,rgba(26,48,96,0.4),rgba(10,22,40,0.6));
+  border:1px solid rgba(201,150,42,0.18); border-radius:12px; padding:30px 22px; text-align:center;
+  position:relative; overflow:hidden;
+  transform:translateY(50px) rotateX(10deg); opacity:0;
+  transition:transform 0.7s cubic-bezier(0.22,1,0.36,1), opacity 0.7s, box-shadow 0.3s, border-color 0.3s;
+  backdrop-filter:blur(12px);
+}
+.feature-card.in-view { transform:translateY(0) rotateX(0deg); opacity:1; }
+.feature-card:hover { border-color:rgba(201,150,42,0.55); box-shadow:0 10px 45px rgba(201,150,42,0.18); transform:translateY(-4px); }
+.feature-card::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg,transparent,var(--gold),var(--gold-bright),var(--gold),transparent); transform:scaleX(0); transition:transform 0.4s; }
+.feature-card:hover::before { transform:scaleX(1); }
+.feature-card::after { content:''; position:absolute; inset:0; background:radial-gradient(ellipse at 50% 0%,rgba(201,150,42,0.06),transparent); opacity:0; transition:opacity 0.4s; }
+.feature-card:hover::after { opacity:1; }
+.feature-icon { font-size:2.4rem; margin-bottom:14px; display:block; animation:iconBounce 3s ease-in-out infinite; }
+@keyframes iconBounce { 0%,100%{transform:translateY(0) scale(1);} 50%{transform:translateY(-6px) scale(1.08);} }
+.feature-title { font-family:'Cinzel',serif; font-size:0.95rem; font-weight:700; color:var(--gold-light); margin-bottom:10px; letter-spacing:0.1em; }
+.feature-desc { font-size:0.88rem; line-height:1.7; color:rgba(245,230,200,0.72); }
+
+/* ===== STATS ===== */
+#stats { position:relative; z-index:1; padding:60px 20px; }
+.stats-row { max-width:900px; margin:0 auto; display:grid; grid-template-columns:repeat(4,1fr); gap:0; }
+@media (max-width:600px) { .stats-row { grid-template-columns:repeat(2,1fr); } }
+.stat-item { text-align:center; padding:30px 15px; border-right:1px solid rgba(201,150,42,0.12); transform:scale(0.7) translateY(20px); opacity:0; transition:transform 0.7s, opacity 0.7s; }
+.stat-item:last-child { border-right:none; }
+.stat-item.in-view { transform:scale(1) translateY(0); opacity:1; }
+.stat-num { font-family:'Cinzel Decorative',cursive; font-size:clamp(1.6rem,4vw,3rem); background:linear-gradient(135deg,var(--gold-bright),var(--gold)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; display:block; }
+.stat-label { font-family:'Cinzel',serif; font-size:0.7rem; letter-spacing:0.15em; color:rgba(245,230,200,0.55); margin-top:8px; }
+
+/* ===== RESOURCES ===== */
+#resources-section { position:relative; z-index:1; padding:60px 20px; }
+.resource-calculator { max-width:700px; margin:0 auto; background:linear-gradient(135deg,rgba(26,48,96,0.4),rgba(10,22,40,0.7)); border:1px solid rgba(201,150,42,0.2); border-radius:18px; padding:clamp(20px,5vw,40px); box-shadow:0 20px 60px rgba(0,0,0,0.4); }
+.resource-row { display:grid; grid-template-columns:1fr auto auto; gap:12px; align-items:center; padding:16px 0; border-bottom:1px solid rgba(201,150,42,0.08); transition:background 0.3s; border-radius:8px; }
+.resource-row:last-of-type { border-bottom:none; }
+.resource-row:hover { background:rgba(201,150,42,0.03); }
+.res-icon-name { display:flex; align-items:center; gap:12px; }
+.res-icon { font-size:1.9rem; animation:resIconPulse 2s ease-in-out infinite; }
+@keyframes resIconPulse { 0%,100%{transform:scale(1);} 50%{transform:scale(1.1);} }
+.res-name { font-family:'Cinzel',serif; font-size:clamp(0.85rem,2vw,1rem); color:var(--gold-light); }
+.res-base-price { font-size:0.72rem; color:rgba(245,230,200,0.4); margin-top:3px; }
+.res-qty-wrap { display:flex; align-items:center; gap:8px; }
+.res-qty-btn { width:32px; height:32px; border:1px solid rgba(201,150,42,0.3); border-radius:50%; background:rgba(26,48,96,0.5); color:var(--gold-light); font-size:1.1rem; cursor:none; display:flex; align-items:center; justify-content:center; transition:all 0.2s; }
+.res-qty-btn:hover { background:rgba(201,150,42,0.25); border-color:var(--gold); transform:scale(1.1); }
+.res-qty-input { width:65px; background:rgba(10,22,40,0.8); border:1px solid rgba(201,150,42,0.2); border-radius:6px; padding:8px; color:var(--cream); font-family:'Cinzel',serif; font-size:0.85rem; text-align:center; outline:none; transition:border-color 0.3s; }
+.res-qty-input:focus { border-color:var(--gold); box-shadow:0 0 10px rgba(201,150,42,0.2); }
+.res-price-tag { font-family:'Cinzel Decorative',cursive; font-size:1rem; color:var(--gold-bright); min-width:70px; text-align:center; }
+.res-unit { font-size:0.65rem; color:rgba(245,230,200,0.38); font-family:'Cinzel',serif; }
+.calc-total { margin-top:22px; padding:18px 22px; background:linear-gradient(135deg,rgba(201,150,42,0.12),rgba(26,48,96,0.35)); border:1px solid rgba(201,150,42,0.35); border-radius:12px; display:flex; justify-content:space-between; align-items:center; }
+.calc-total-label { font-family:'Cinzel',serif; font-size:0.85rem; letter-spacing:0.15em; color:rgba(245,230,200,0.7); }
+.calc-total-price { font-family:'Cinzel Decorative',cursive; font-size:1.7rem; color:var(--gold-bright); animation:priceGlow 2s ease-in-out infinite; }
+@keyframes priceGlow { 0%,100%{text-shadow:none;} 50%{text-shadow:0 0 20px rgba(255,224,102,0.5);} }
+.calc-note { font-size:0.75rem; color:rgba(245,230,200,0.38); margin-top:10px; text-align:center; font-family:'Cinzel',serif; letter-spacing:0.05em; line-height:1.6; }
+.order-resource-btn { width:100%; margin-top:18px; padding:15px; background:linear-gradient(135deg,var(--gold) 0%,#6b4e10 50%,var(--gold) 100%); background-size:200%; border:none; border-radius:10px; color:#0a0a0a; font-family:'Cinzel',serif; font-weight:700; font-size:0.95rem; letter-spacing:0.1em; cursor:none; animation:shimmerBtn 3s ease infinite; transition:transform 0.2s, box-shadow 0.2s; }
+.order-resource-btn:hover { transform:translateY(-3px); box-shadow:0 8px 30px rgba(201,150,42,0.5); }
+
+/* ===== SUBSCRIPTIONS ===== */
+#subscriptions { position:relative; z-index:1; padding:60px 20px; }
+.discount-banner { text-align:center; margin-bottom:22px; }
+.discount-tag { display:inline-block; background:linear-gradient(135deg,#8b1a1a,#c0392b); color:#fff; font-family:'Cinzel',serif; font-size:0.85rem; font-weight:700; padding:8px 24px; border-radius:30px; letter-spacing:0.15em; box-shadow:0 4px 20px rgba(139,26,26,0.45); animation:pulseGlow 2s infinite; }
+.plans-grid { max-width:1050px; margin:0 auto; display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:18px; }
+@media (max-width:600px) { .plans-grid { grid-template-columns:1fr 1fr; } }
+.plan-card { background:linear-gradient(145deg,rgba(26,48,96,0.5),rgba(10,22,40,0.7)); border:1px solid rgba(201,150,42,0.15); border-radius:16px; padding:28px 20px; text-align:center; position:relative; overflow:hidden; transform:translateY(50px) scale(0.95); opacity:0; transition:all 0.7s cubic-bezier(0.22,1,0.36,1); }
+.plan-card.in-view { transform:translateY(0) scale(1); opacity:1; }
+.plan-card.featured { border-color:var(--gold); box-shadow:0 0 40px rgba(201,150,42,0.18); }
+.plan-card:hover { transform:translateY(-8px) scale(1.02) !important; border-color:var(--gold-light); box-shadow:0 16px 50px rgba(201,150,42,0.25); }
+.plan-badge { position:absolute; top:10px; right:10px; background:var(--gold); color:#000; font-family:'Cinzel',serif; font-size:0.6rem; font-weight:700; padding:3px 10px; border-radius:20px; }
+.plan-discount-badge { position:absolute; top:10px; left:10px; background:linear-gradient(135deg,#8b1a1a,#c0392b); color:#fff; font-family:'Cinzel',serif; font-size:0.6rem; font-weight:700; padding:3px 8px; border-radius:20px; }
+.plan-icon { font-size:2.4rem; margin-bottom:14px; display:block; animation:planIconFloat 3s ease-in-out infinite; }
+@keyframes planIconFloat { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-7px);} }
+.plan-name { font-family:'Cinzel',serif; font-size:0.85rem; letter-spacing:0.15em; color:var(--gold-light); margin-bottom:10px; }
+.plan-original-price { font-family:'Cinzel',serif; font-size:0.8rem; color:rgba(245,230,200,0.3); text-decoration:line-through; margin-bottom:4px; }
+.plan-price { font-family:'Cinzel Decorative',cursive; font-size:1.9rem; color:var(--gold-bright); margin-bottom:4px; }
+.plan-price-unit { font-family:'Cinzel',serif; font-size:0.72rem; color:rgba(245,230,200,0.42); margin-bottom:18px; }
+.plan-features { list-style:none; margin-bottom:20px; }
+.plan-features li { font-size:0.82rem; color:rgba(245,230,200,0.7); padding:5px 0; border-bottom:1px solid rgba(201,150,42,0.07); }
+.plan-features li:last-child { border-bottom:none; }
+.plan-features li::before { content:'✦ '; color:var(--gold); }
+.plan-btn { width:100%; padding:12px; border:1px solid rgba(201,150,42,0.4); background:transparent; color:var(--gold-light); font-family:'Cinzel',serif; font-size:0.82rem; letter-spacing:0.1em; border-radius:8px; cursor:none; transition:all 0.3s; }
+.plan-btn:hover { background:rgba(201,150,42,0.15); border-color:var(--gold); }
+.plan-card.featured .plan-btn { background:linear-gradient(135deg,var(--gold),#8b6914); color:#000; font-weight:700; border:none; }
+
+/* ===== CHAT ROOM ===== */
+#chatroom { position:relative; z-index:1; padding:60px 20px; }
+.chat-container { max-width:800px; margin:0 auto; }
+.chat-box {
+  background:linear-gradient(145deg,rgba(13,31,60,0.85),rgba(8,18,35,0.9));
+  border:1px solid rgba(201,150,42,0.2);
+  border-radius:16px; overflow:hidden;
+  box-shadow:0 20px 60px rgba(0,0,0,0.5);
+}
+.chat-header {
+  padding:16px 22px;
+  background:linear-gradient(90deg,rgba(26,48,96,0.8),rgba(10,22,40,0.9));
+  border-bottom:1px solid rgba(201,150,42,0.15);
+  display:flex; align-items:center; gap:12px;
+}
+.chat-header-icon { font-size:1.5rem; animation:iconBounce 2s ease-in-out infinite; }
+.chat-header-title { font-family:'Cinzel',serif; font-size:0.9rem; color:var(--gold-light); letter-spacing:0.12em; }
+.chat-online-dot { width:8px; height:8px; border-radius:50%; background:#25d366; margin-right:auto; box-shadow:0 0 8px #25d366; animation:dotPulse 1.5s ease-in-out infinite; }
+@keyframes dotPulse { 0%,100%{transform:scale(1);opacity:1;} 50%{transform:scale(1.4);opacity:0.7;} }
+.chat-online-label { font-family:'Cinzel',serif; font-size:0.65rem; color:rgba(245,230,200,0.45); }
+
+.chat-messages {
+  height:380px; overflow-y:auto; padding:20px;
+  display:flex; flex-direction:column; gap:12px;
+  scrollbar-width:thin; scrollbar-color:var(--gold) transparent;
+}
+.chat-messages::-webkit-scrollbar { width:4px; }
+.chat-messages::-webkit-scrollbar-thumb { background:var(--gold); border-radius:4px; }
+
+.chat-msg {
+  display:flex; gap:10px; align-items:flex-start;
+  animation:msgSlideIn 0.4s cubic-bezier(0.22,1,0.36,1) forwards;
+  opacity:0;
+}
+@keyframes msgSlideIn { from{transform:translateY(20px) scale(0.95);opacity:0;} to{transform:translateY(0) scale(1);opacity:1;} }
+.chat-msg.own { flex-direction:row-reverse; }
+.chat-avatar {
+  width:36px; height:36px; border-radius:50%; flex-shrink:0;
+  display:flex; align-items:center; justify-content:center;
+  font-size:1.1rem;
+  background:linear-gradient(135deg,var(--blue-royal),var(--blue-deep));
+  border:1px solid rgba(201,150,42,0.3);
+  box-shadow:0 3px 10px rgba(0,0,0,0.3);
+}
+.chat-bubble-wrap { max-width:72%; }
+.chat-username { font-family:'Cinzel',serif; font-size:0.65rem; color:var(--gold); letter-spacing:0.1em; margin-bottom:4px; }
+.chat-msg.own .chat-username { text-align:right; }
+.chat-bubble {
+  background:linear-gradient(135deg,rgba(26,48,96,0.7),rgba(10,22,40,0.8));
+  border:1px solid rgba(201,150,42,0.15);
+  border-radius:12px 12px 12px 2px;
+  padding:10px 14px;
+  font-size:0.9rem; line-height:1.6; color:rgba(245,230,200,0.9);
+  position:relative; overflow:hidden;
+  transition:border-color 0.3s;
+  word-break:break-word;
+}
+.chat-msg.own .chat-bubble {
+  background:linear-gradient(135deg,rgba(201,150,42,0.15),rgba(26,48,96,0.5));
+  border-color:rgba(201,150,42,0.25);
+  border-radius:12px 12px 2px 12px;
+}
+.chat-bubble::before { content:''; position:absolute; inset:0; background:linear-gradient(135deg,rgba(255,255,200,0.03),transparent); }
+.chat-time { font-size:0.6rem; color:rgba(245,230,200,0.3); margin-top:4px; font-family:'Cinzel',serif; }
+.chat-msg.own .chat-time { text-align:right; }
+
+.chat-empty { text-align:center; padding:40px; color:rgba(245,230,200,0.25); font-family:'Cinzel',serif; font-size:0.82rem; }
+.chat-empty-icon { font-size:2.5rem; display:block; margin-bottom:10px; opacity:0.5; }
+
+.chat-typing { display:none; align-items:center; gap:6px; padding:0 20px 10px; }
+.chat-typing.show { display:flex; }
+.typing-dot { width:7px; height:7px; border-radius:50%; background:var(--gold); animation:typingBounce 1.2s ease-in-out infinite; }
+.typing-dot:nth-child(2) { animation-delay:0.2s; }
+.typing-dot:nth-child(3) { animation-delay:0.4s; }
+@keyframes typingBounce { 0%,100%{transform:translateY(0);opacity:0.4;} 50%{transform:translateY(-6px);opacity:1;} }
+.chat-typing-label { font-family:'Cinzel',serif; font-size:0.65rem; color:rgba(245,230,200,0.35); }
+
+.chat-input-area {
+  padding:16px 20px;
+  border-top:1px solid rgba(201,150,42,0.12);
+  background:rgba(8,18,35,0.6);
+}
+.chat-name-row { display:flex; gap:10px; margin-bottom:10px; }
+.chat-name-input {
+  flex:1; background:rgba(10,22,40,0.8); border:1px solid rgba(201,150,42,0.15); border-radius:8px;
+  padding:8px 12px; color:var(--cream); font-family:'Amiri',serif; font-size:0.9rem;
+  outline:none; transition:border-color 0.3s; direction:rtl;
+}
+.chat-name-input:focus { border-color:rgba(201,150,42,0.5); box-shadow:0 0 10px rgba(201,150,42,0.15); }
+.chat-emoji-btn { background:rgba(201,150,42,0.1); border:1px solid rgba(201,150,42,0.2); border-radius:8px; width:40px; color:var(--gold-light); font-size:1.1rem; cursor:none; transition:all 0.2s; }
+.chat-emoji-btn:hover { background:rgba(201,150,42,0.25); }
+.chat-msg-row { display:flex; gap:10px; }
+.chat-text-input {
+  flex:1; background:rgba(10,22,40,0.8); border:1px solid rgba(201,150,42,0.15); border-radius:8px;
+  padding:10px 14px; color:var(--cream); font-family:'Amiri',serif; font-size:0.95rem;
+  outline:none; transition:border-color 0.3s; direction:rtl; resize:none;
+  min-height:44px; max-height:120px;
+}
+.chat-text-input:focus { border-color:var(--gold); box-shadow:0 0 12px rgba(201,150,42,0.18); }
+.chat-send-btn {
+  background:linear-gradient(135deg,var(--gold),#8b6914); border:none; border-radius:8px;
+  width:48px; color:#0a0a0a; font-size:1.1rem; cursor:none;
+  transition:all 0.2s; display:flex; align-items:center; justify-content:center;
+}
+.chat-send-btn:hover { transform:scale(1.08); box-shadow:0 4px 16px rgba(201,150,42,0.45); }
+
+.emoji-picker { display:none; padding:10px; background:rgba(10,22,40,0.95); border:1px solid rgba(201,150,42,0.2); border-radius:10px; margin-bottom:10px; }
+.emoji-picker.show { display:flex; flex-wrap:wrap; gap:6px; }
+.emoji-option { font-size:1.3rem; cursor:none; padding:4px; border-radius:6px; transition:background 0.2s; }
+.emoji-option:hover { background:rgba(201,150,42,0.15); transform:scale(1.2); }
+
+.chat-count-badge { background:linear-gradient(135deg,rgba(201,150,42,0.2),rgba(26,48,96,0.4)); border:1px solid rgba(201,150,42,0.2); border-radius:20px; padding:4px 14px; font-family:'Cinzel',serif; font-size:0.68rem; color:var(--gold-light); }
+
+/* ===== CTA ===== */
+#cta { position:relative; z-index:1; padding:80px 20px; text-align:center; }
+.cta-inner { max-width:700px; margin:0 auto; background:linear-gradient(135deg,rgba(26,48,96,0.5),rgba(10,22,40,0.8)); border:1px solid rgba(201,150,42,0.3); border-radius:18px; padding:50px 30px; position:relative; overflow:hidden; }
+.cta-inner::before { content:''; position:absolute; inset:0; background:radial-gradient(ellipse at 50% 0%,rgba(201,150,42,0.1) 0%,transparent 70%); }
+.cta-title { font-family:'Cinzel Decorative',cursive; font-size:clamp(1.3rem,3vw,2rem); color:var(--gold-light); margin-bottom:14px; }
+.cta-desc { font-size:clamp(0.9rem,2vw,1.05rem); color:rgba(245,230,200,0.75); margin-bottom:28px; line-height:1.8; }
+.cta-btns-row { display:flex; gap:16px; justify-content:center; flex-wrap:wrap; }
+.cta-big-btn { font-size:clamp(0.85rem,2vw,1.05rem) !important; padding:14px 28px !important; }
+
+/* ===== FOOTER ===== */
+footer { position:relative; z-index:1; border-top:1px solid rgba(201,150,42,0.12); padding:36px 20px; text-align:center; }
+.footer-logo { font-family:'Cinzel Decorative',cursive; font-size:1.4rem; background:linear-gradient(135deg,var(--gold-bright),var(--gold)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; margin-bottom:10px; }
+.footer-copy { font-size:0.78rem; color:rgba(245,230,200,0.3); letter-spacing:0.12em; }
+
+/* ===== LIGHTBOX ===== */
+#lightbox { position:fixed; inset:0; background:rgba(0,0,0,0.96); display:flex; align-items:center; justify-content:center; z-index:1000; opacity:0; pointer-events:none; transition:opacity 0.4s; padding:20px; }
+#lightbox.open { opacity:1; pointer-events:all; }
+#lightbox img { max-width:90vw; max-height:88vh; border-radius:10px; border:1px solid rgba(201,150,42,0.3); box-shadow:0 30px 80px rgba(0,0,0,0.8); transform:scale(0.85); transition:transform 0.4s cubic-bezier(0.22,1,0.36,1); }
+#lightbox.open img { transform:scale(1); }
+#lightbox-close { position:absolute; top:20px; right:24px; color:var(--gold-light); font-size:1.8rem; cursor:none; background:rgba(0,0,0,0.5); border:1px solid rgba(201,150,42,0.3); width:44px; height:44px; border-radius:50%; display:flex; align-items:center; justify-content:center; transition:transform 0.2s; }
+#lightbox-close:hover { transform:rotate(90deg); }
+
+/* ===== PAGE OVERLAYS ===== */
+.page-overlay { position:fixed; inset:0; z-index:2000; display:flex; align-items:flex-start; justify-content:center; opacity:0; pointer-events:none; transition:opacity 0.4s; overflow-y:auto; padding:16px; }
+.page-overlay.open { opacity:1; pointer-events:all; }
+.page-overlay-bg { position:fixed; inset:0; background:rgba(0,0,0,0.93); backdrop-filter:blur(14px); }
+.page-modal { position:relative; z-index:1; width:100%; max-width:760px; background:linear-gradient(145deg,#0d1f3c 0%,#0a1628 60%,#060f1e 100%); border:1px solid rgba(201,150,42,0.22); border-radius:18px; padding:clamp(30px,6vw,50px) clamp(16px,5vw,48px) clamp(40px,6vw,60px); margin:auto; transform:translateY(40px) scale(0.97); transition:transform 0.5s cubic-bezier(0.22,1,0.36,1); box-shadow:0 40px 100px rgba(0,0,0,0.8); }
+.page-overlay.open .page-modal { transform:translateY(0) scale(1); }
+.page-modal-close { position:absolute; top:14px; left:14px; background:rgba(201,150,42,0.1); border:1px solid rgba(201,150,42,0.2); color:var(--gold-light); width:36px; height:36px; border-radius:50%; font-size:1rem; cursor:none; display:flex; align-items:center; justify-content:center; transition:all 0.2s; }
+.page-modal-close:hover { background:rgba(201,150,42,0.25); transform:rotate(90deg); }
+.page-modal-top-deco { position:absolute; top:0; left:0; right:0; height:3px; background:linear-gradient(90deg,transparent,var(--gold),var(--gold-bright),var(--gold),transparent); border-radius:18px 18px 0 0; }
+.page-modal-header { text-align:center; margin-bottom:32px; }
+.page-modal-icon { font-size:3rem; margin-bottom:14px; display:block; animation:iconFloat 3s ease-in-out infinite; }
+@keyframes iconFloat { 0%,100%{transform:translateY(0) rotate(-3deg);} 50%{transform:translateY(-8px) rotate(3deg);} }
+.page-modal-title { font-family:'Cinzel Decorative',cursive; font-size:clamp(1.2rem,3vw,2rem); background:linear-gradient(135deg,var(--gold-bright),var(--gold-light)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; margin-bottom:8px; }
+.page-modal-sub { font-family:'Cinzel',serif; font-size:0.75rem; letter-spacing:0.2em; color:rgba(245,230,200,0.45); }
+
+/* Order/Contact modal internals */
+.order-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:24px; }
+.order-card { background:linear-gradient(135deg,rgba(26,48,96,0.5),rgba(10,22,40,0.7)); border:1px solid rgba(201,150,42,0.15); border-radius:10px; padding:16px 12px; cursor:none; text-align:center; transition:all 0.3s; position:relative; overflow:hidden; }
+.order-card:hover, .order-card.selected { border-color:var(--gold); box-shadow:0 0 20px rgba(201,150,42,0.2); transform:translateY(-2px); }
+.order-card-icon { font-size:1.8rem; display:block; margin-bottom:6px; }
+.order-card-name { font-family:'Cinzel',serif; font-size:0.85rem; font-weight:700; color:var(--gold-light); margin-bottom:4px; }
+.order-card-desc { font-size:0.75rem; color:rgba(245,230,200,0.55); }
+.order-card .check { position:absolute; top:8px; right:8px; width:18px; height:18px; background:var(--gold); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:0.65rem; color:#000; opacity:0; transform:scale(0); transition:all 0.25s; }
+.order-card.selected .check { opacity:1; transform:scale(1); }
+.form-group { margin-bottom:18px; }
+.form-label { display:block; font-family:'Cinzel',serif; font-size:0.75rem; letter-spacing:0.15em; color:var(--gold-light); margin-bottom:7px; }
+.form-input, .form-select, .form-textarea { width:100%; background:rgba(10,22,40,0.8); border:1px solid rgba(201,150,42,0.2); border-radius:6px; padding:11px 14px; color:var(--cream); font-family:'Amiri',serif; font-size:1rem; outline:none; transition:border-color 0.3s; direction:rtl; }
+.form-input:focus, .form-select:focus, .form-textarea:focus { border-color:var(--gold); box-shadow:0 0 12px rgba(201,150,42,0.15); }
+.form-textarea { resize:vertical; min-height:75px; }
+.submit-btn { width:100%; padding:15px; background:linear-gradient(135deg,var(--gold) 0%,#6b4e10 50%,var(--gold) 100%); background-size:200%; border:none; border-radius:8px; color:#0a0a0a; font-family:'Cinzel',serif; font-weight:700; font-size:1rem; letter-spacing:0.1em; cursor:none; animation:shimmerBtn 3s ease infinite; box-shadow:0 6px 24px rgba(201,150,42,0.35); transition:transform 0.2s; }
+.submit-btn:hover { transform:translateY(-2px); }
+.submit-success { display:none; text-align:center; padding:30px; animation:fadeInUp 0.5s ease; }
+@keyframes fadeInUp { from{transform:translateY(20px);opacity:0;} to{transform:translateY(0);opacity:1;} }
+.submit-success-icon { font-size:3.5rem; display:block; margin-bottom:14px; }
+.submit-success-text { font-family:'Cinzel',serif; color:var(--gold-light); font-size:1.1rem; margin-bottom:8px; }
+.submit-success-sub { color:rgba(245,230,200,0.55); font-size:0.88rem; }
+
+.modal-tabs { display:flex; border-bottom:1px solid rgba(201,150,42,0.12); margin-bottom:24px; overflow-x:auto; }
+.modal-tab { flex:1; min-width:80px; padding:11px 8px; font-family:'Cinzel',serif; font-size:0.72rem; letter-spacing:0.08em; color:rgba(245,230,200,0.45); border:none; background:none; cursor:none; transition:all 0.3s; border-bottom:2px solid transparent; white-space:nowrap; }
+.modal-tab.active { color:var(--gold-light); border-bottom-color:var(--gold); }
+.tab-content { display:none; }
+.tab-content.active { display:block; }
+
+/* Contact */
+.contact-options { display:flex; flex-direction:column; gap:16px; }
+.contact-card { display:flex; align-items:center; gap:20px; background:linear-gradient(135deg,rgba(26,48,96,0.4),rgba(10,22,40,0.6)); border:1px solid rgba(255,255,255,0.07); border-radius:14px; padding:22px 24px; text-decoration:none; transition:all 0.35s; position:relative; overflow:hidden; }
+.contact-card.telegram:hover { border-color:rgba(41,182,246,0.5); box-shadow:0 8px 40px rgba(41,182,246,0.15); transform:translateX(-4px); }
+.contact-card.whatsapp:hover { border-color:rgba(37,211,102,0.5); box-shadow:0 8px 40px rgba(37,211,102,0.15); transform:translateX(-4px); }
+.contact-logo { width:56px; height:56px; border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:1.8rem; flex-shrink:0; }
+.contact-card.telegram .contact-logo { background:linear-gradient(135deg,#1e88e5,#29b6f6); box-shadow:0 6px 16px rgba(41,182,246,0.3); }
+.contact-card.whatsapp .contact-logo { background:linear-gradient(135deg,#1b5e20,#25d366); box-shadow:0 6px 16px rgba(37,211,102,0.3); }
+.contact-info { flex:1; }
+.contact-platform { font-family:'Cinzel',serif; font-size:0.65rem; letter-spacing:0.3em; margin-bottom:4px; text-transform:uppercase; }
+.contact-card.telegram .contact-platform { color:#29b6f6; }
+.contact-card.whatsapp .contact-platform { color:#25d366; }
+.contact-name { font-family:'Cinzel Decorative',cursive; font-size:clamp(1rem,3vw,1.3rem); color:var(--cream); margin-bottom:4px; }
+.contact-desc { font-size:0.84rem; color:rgba(245,230,200,0.5); line-height:1.5; }
+.contact-arrow { font-size:1.4rem; color:rgba(245,230,200,0.22); }
+.contact-divider { display:flex; align-items:center; gap:14px; }
+.contact-divider-line { flex:1; height:1px; background:linear-gradient(90deg,transparent,rgba(201,150,42,0.18),transparent); }
+.contact-divider-txt { font-family:'Cinzel',serif; font-size:0.7rem; letter-spacing:0.2em; color:rgba(245,230,200,0.28); }
+
+/* Payment */
+.payment-methods { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:20px 0; }
+.pay-card { border:1px solid rgba(201,150,42,0.15); border-radius:10px; padding:18px 10px; text-align:center; cursor:none; transition:all 0.3s; background:rgba(10,22,40,0.6); }
+.pay-card:hover, .pay-card.selected { border-color:var(--gold); background:rgba(201,150,42,0.08); transform:translateY(-2px); }
+.pay-card.selected { border-color:var(--gold-bright); box-shadow:0 0 20px rgba(201,150,42,0.2); }
+.pay-icon { font-size:1.8rem; margin-bottom:7px; display:block; }
+.pay-name { font-family:'Cinzel',serif; font-size:0.75rem; color:var(--gold-light); }
+.pay-info-box { display:none; background:rgba(26,48,96,0.5); border:1px solid rgba(201,150,42,0.2); border-radius:10px; padding:18px; margin-top:14px; }
+.pay-info-box.show { display:block; animation:fadeInUp 0.3s ease; }
+.pay-info-label { font-family:'Cinzel',serif; font-size:0.72rem; letter-spacing:0.15em; color:rgba(245,230,200,0.45); margin-bottom:8px; }
+.pay-info-value { font-family:'Cinzel',serif; font-size:0.95rem; color:var(--gold-bright); letter-spacing:0.05em; direction:ltr; white-space:pre-wrap; line-height:1.7; }
+.pay-copy-btn { display:inline-block; margin-top:10px; padding:5px 16px; background:rgba(201,150,42,0.15); border:1px solid rgba(201,150,42,0.3); border-radius:20px; color:var(--gold-light); font-family:'Cinzel',serif; font-size:0.72rem; cursor:none; transition:all 0.2s; }
+.pay-copy-btn:hover { background:rgba(201,150,42,0.28); }
+
+/* Videos */
+.videos-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:14px; max-height:420px; overflow-y:auto; }
+@media (max-width:480px) { .videos-grid { grid-template-columns:1fr; } }
+.video-link-card { display:flex; align-items:center; gap:12px; background:rgba(26,48,96,0.4); border:1px solid rgba(201,150,42,0.15); border-radius:10px; padding:14px; text-decoration:none; transition:all 0.3s; }
+.video-link-card:hover { border-color:var(--gold); transform:translateX(-3px); }
+.video-thumb { width:48px; height:48px; background:linear-gradient(135deg,#1a1a3e,#0a1628); border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:1.3rem; flex-shrink:0; }
+.video-info-title { font-family:'Cinzel',serif; font-size:0.82rem; color:var(--gold-light); margin-bottom:3px; }
+.video-info-sub { font-size:0.72rem; color:rgba(245,230,200,0.38); }
+.no-videos-msg { text-align:center; padding:40px; color:rgba(245,230,200,0.28); font-family:'Cinzel',serif; font-size:0.82rem; grid-column:1/-1; }
+
+/* ===== BOT PLAN SELECTOR ===== */
+#bot-plans-selector { display:none; margin-bottom:18px; }
+
+/* ===== FLOATING BTNS ===== */
+.floating-btns { position:fixed; bottom:24px; left:20px; display:flex; flex-direction:column; gap:12px; z-index:500; }
+.float-btn { width:52px; height:52px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:1.4rem; text-decoration:none; box-shadow:0 4px 20px rgba(0,0,0,0.4); transition:all 0.3s; border:none; cursor:none; }
+.float-btn:hover { transform:scale(1.15) rotate(-5deg); }
+.float-btn.tg { background:linear-gradient(135deg,#1e88e5,#29b6f6); }
+.float-btn.wa { background:linear-gradient(135deg,#128c7e,#25d366); }
+
+/* ===== SCROLLBAR ===== */
+::-webkit-scrollbar { width:5px; }
+::-webkit-scrollbar-track { background:var(--blue-deep); }
+::-webkit-scrollbar-thumb { background:var(--gold); border-radius:3px; }
+
+/* ===== TOAST ===== */
+#welcome-toast { position:fixed; bottom:30px; right:20px; z-index:9000; background:linear-gradient(135deg,rgba(26,48,96,0.97),rgba(10,22,40,0.99)); border:1px solid rgba(201,150,42,0.45); border-radius:14px; padding:14px 22px; display:flex; align-items:center; gap:12px; font-family:'Cinzel',serif; font-size:0.8rem; color:var(--gold-light); letter-spacing:0.1em; box-shadow:0 8px 30px rgba(0,0,0,0.55); transform:translateY(80px) scale(0.9); opacity:0; transition:all 0.5s cubic-bezier(0.22,1,0.36,1); pointer-events:none; }
+#welcome-toast.show { transform:translateY(0) scale(1); opacity:1; }
+#welcome-toast .toast-icon { font-size:1.5rem; animation:pulseGlow 2s infinite; }
+
+/* ===== HIDDEN VIDEO ADMIN PANEL ===== */
+#video-admin-overlay { position:fixed; inset:0; z-index:9999; background:rgba(0,0,0,0.97); display:none; overflow-y:auto; padding:24px 16px; }
+#video-admin-overlay.show { display:block; }
+.vadmin-panel { max-width:700px; margin:0 auto; }
+.vadmin-header { text-align:center; margin-bottom:28px; padding:22px; background:linear-gradient(135deg,rgba(26,48,96,0.6),rgba(10,22,40,0.8)); border:1px solid rgba(201,150,42,0.3); border-radius:16px; }
+.vadmin-title { font-family:'Cinzel Decorative',cursive; font-size:clamp(1.3rem,4vw,1.8rem); background:linear-gradient(135deg,var(--gold-bright),var(--gold)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; margin-bottom:6px; }
+.vadmin-subtitle { font-family:'Cinzel',serif; font-size:0.72rem; color:rgba(245,230,200,0.38); letter-spacing:0.2em; }
+.vadmin-section { background:linear-gradient(145deg,rgba(13,31,60,0.8),rgba(10,22,40,0.9)); border:1px solid rgba(201,150,42,0.14); border-radius:14px; padding:22px; margin-bottom:20px; }
+.vadmin-section-title { font-family:'Cinzel',serif; font-size:0.9rem; color:var(--gold-light); margin-bottom:18px; padding-bottom:10px; border-bottom:1px solid rgba(201,150,42,0.12); }
+.vadmin-input { width:100%; background:rgba(10,22,40,0.8); border:1px solid rgba(201,150,42,0.2); border-radius:8px; padding:10px 14px; color:var(--cream); font-family:'Amiri',serif; font-size:0.95rem; outline:none; transition:border-color 0.3s; margin-bottom:10px; direction:rtl; }
+.vadmin-input:focus { border-color:var(--gold); }
+.vadmin-btn { padding:10px 22px; background:linear-gradient(135deg,var(--gold),#6b4e10); border:none; border-radius:8px; color:#000; font-family:'Cinzel',serif; font-size:0.85rem; font-weight:700; cursor:pointer; transition:all 0.2s; }
+.vadmin-btn:hover { transform:translateY(-2px); box-shadow:0 4px 16px rgba(201,150,42,0.4); }
+.vadmin-btn-danger { background:linear-gradient(135deg,#8b1a1a,#5c0f0f); color:#fff; }
+.vadmin-video-list { display:flex; flex-direction:column; gap:10px; }
+.vadmin-video-item { display:flex; align-items:center; gap:12px; background:rgba(10,22,40,0.6); border:1px solid rgba(201,150,42,0.1); border-radius:10px; padding:12px 16px; }
+.vadmin-video-info { flex:1; }
+.vadmin-video-title { font-family:'Cinzel',serif; font-size:0.85rem; color:var(--gold-light); }
+.vadmin-video-url { font-size:0.68rem; color:rgba(245,230,200,0.3); margin-top:3px; font-family:monospace; word-break:break-all; }
+.vadmin-login-wrap { display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:100vh; gap:20px; }
+.vadmin-login-box { background:linear-gradient(145deg,#0d1f3c,#060f1e); border:1px solid rgba(201,150,42,0.3); border-radius:16px; padding:40px; max-width:380px; width:100%; text-align:center; }
+.vadmin-pass-input { width:100%; background:rgba(10,22,40,0.8); border:1px solid rgba(201,150,42,0.2); border-radius:8px; padding:12px; color:var(--cream); font-family:'Amiri',serif; font-size:1rem; text-align:center; outline:none; margin-bottom:14px; direction:ltr; }
+.vadmin-pass-input:focus { border-color:var(--gold); }
+</style>
+</head>
+<body>
+
+<!-- DRAGON CURSOR -->
+<div id="dragon-cursor">
+  <svg viewBox="0 0 56 56" xmlns="http://www.w3.org/2000/svg" overflow="visible">
+    <defs>
+      <radialGradient id="dg1" cx="50%" cy="40%" r="60%">
+        <stop offset="0%" stop-color="#ff9900"/>
+        <stop offset="50%" stop-color="#cc3300"/>
+        <stop offset="100%" stop-color="#880000"/>
+      </radialGradient>
+      <radialGradient id="dg2" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#ffee00"/>
+        <stop offset="60%" stop-color="#ff8800"/>
+        <stop offset="100%" stop-color="#cc4400"/>
+      </radialGradient>
+      <radialGradient id="dg3" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#ffdd00"/>
+        <stop offset="100%" stop-color="#ff5500"/>
+      </radialGradient>
+      <filter id="glow">
+        <feGaussianBlur stdDeviation="2" result="b"/>
+        <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+    </defs>
+    <!-- Left wing -->
+    <path d="M10,26 Q1,12 5,5 Q8,3 11,7 Q14,18 16,28 Z" fill="#aa1100" opacity="0.85"/>
+    <path d="M11,7 Q8,3 5,5 Q3,14 10,26" fill="none" stroke="#cc2200" stroke-width="0.8" opacity="0.6"/>
+    <path d="M8,15 Q6,12 8,9" fill="none" stroke="#ff4400" stroke-width="0.6" opacity="0.5"/>
+    <!-- Right wing -->
+    <path d="M46,26 Q55,12 51,5 Q48,3 45,7 Q42,18 40,28 Z" fill="#aa1100" opacity="0.85"/>
+    <path d="M45,7 Q48,3 51,5 Q53,14 46,26" fill="none" stroke="#cc2200" stroke-width="0.8" opacity="0.6"/>
+    <!-- Tail -->
+    <path d="M30,40 Q38,50 34,58 Q28,54 24,44 Z" fill="#cc2200"/>
+    <path d="M24,44 Q22,48 26,52" fill="none" stroke="#ff4400" stroke-width="1" opacity="0.5"/>
+    <!-- Tail tip spike -->
+    <path d="M34,58 L36,62 L32,58 Z" fill="#ff4400"/>
+    <!-- Main body -->
+    <ellipse cx="28" cy="30" rx="15" ry="13" fill="url(#dg1)"/>
+    <!-- Scale pattern on body -->
+    <path d="M18,26 Q28,21 38,26" fill="none" stroke="rgba(255,120,0,0.4)" stroke-width="1.2"/>
+    <path d="M16,31 Q28,25 40,31" fill="none" stroke="rgba(255,100,0,0.3)" stroke-width="1"/>
+    <path d="M18,36 Q28,30 38,36" fill="none" stroke="rgba(255,80,0,0.25)" stroke-width="1"/>
+    <!-- Belly lighter -->
+    <ellipse cx="28" cy="33" rx="8" ry="7" fill="rgba(255,140,60,0.25)"/>
+    <!-- Neck -->
+    <path d="M22,22 Q28,17 34,22 Q31,20 28,20 Q25,20 22,22 Z" fill="#cc3300"/>
+    <!-- Head -->
+    <ellipse cx="28" cy="16" rx="10" ry="9" fill="url(#dg1)"/>
+    <!-- Head scales -->
+    <path d="M20,14 Q28,10 36,14" fill="none" stroke="rgba(255,100,0,0.4)" stroke-width="1"/>
+    <!-- Horns -->
+    <path d="M21,9 L17,1 L23,8 Z" fill="#ff5500"/>
+    <path d="M35,9 L39,1 L33,8 Z" fill="#ff5500"/>
+    <!-- Horn ridges -->
+    <path d="M21,9 L17,1" stroke="#ff8800" stroke-width="0.8" fill="none"/>
+    <path d="M35,9 L39,1" stroke="#ff8800" stroke-width="0.8" fill="none"/>
+    <!-- Small forehead ridge -->
+    <path d="M24,9 L28,6 L32,9" fill="none" stroke="#ff6600" stroke-width="1.2"/>
+    <!-- Eyes -->
+    <ellipse cx="22.5" cy="14.5" rx="3.5" ry="3" fill="url(#dg2)" style="animation:eyeGlow 2s ease-in-out infinite;"/>
+    <ellipse cx="33.5" cy="14.5" rx="3.5" ry="3" fill="url(#dg2)" style="animation:eyeGlow 2s ease-in-out infinite;"/>
+    <!-- Slit pupils -->
+    <ellipse cx="22.5" cy="14.5" rx="1.2" ry="2.2" fill="#1a0000"/>
+    <ellipse cx="33.5" cy="14.5" rx="1.2" ry="2.2" fill="#1a0000"/>
+    <!-- Eye highlight -->
+    <circle cx="23.5" cy="13.5" r="0.7" fill="rgba(255,255,200,0.8)"/>
+    <circle cx="34.5" cy="13.5" r="0.7" fill="rgba(255,255,200,0.8)"/>
+    <!-- Eye glow ring -->
+    <ellipse cx="22.5" cy="14.5" rx="3.5" ry="3" fill="none" stroke="#ffee00" stroke-width="0.6" opacity="0.7" style="animation:eyeGlow 2s ease-in-out infinite;"/>
+    <ellipse cx="33.5" cy="14.5" rx="3.5" ry="3" fill="none" stroke="#ffee00" stroke-width="0.6" opacity="0.7" style="animation:eyeGlow 2s ease-in-out infinite;"/>
+    <!-- Nostrils -->
+    <ellipse cx="25.5" cy="20" rx="1.2" ry="0.8" fill="#660000"/>
+    <ellipse cx="30.5" cy="20" rx="1.2" ry="0.8" fill="#660000"/>
+    <!-- Teeth -->
+    <path d="M24,22 L23,24 L25,22" fill="#fff8d0" opacity="0.7"/>
+    <path d="M32,22 L31,24 L33,22" fill="#fff8d0" opacity="0.7"/>
+    <!-- Fire breath -->
+    <path d="M25,23 Q22,28 19,33 Q23,27 28,24 Q33,27 37,33 Q34,28 31,23" fill="url(#dg3)" opacity="0.75" filter="url(#glow)"/>
+    <path d="M26,24 Q24,30 21,36" fill="none" stroke="#ffee00" stroke-width="1" opacity="0.5"/>
+    <path d="M30,24 Q32,30 35,36" fill="none" stroke="#ffee00" stroke-width="1" opacity="0.5"/>
+    <!-- Claws at bottom -->
+    <path d="M20,38 Q18,42 16,44 Q19,42 22,40 Z" fill="#cc2200"/>
+    <path d="M36,38 Q38,42 40,44 Q37,42 34,40 Z" fill="#cc2200"/>
+  </svg>
+</div>
+<div id="cursor-ring"></div>
+
+<div id="particles"></div>
+
+<div id="welcome-toast">
+  <span class="toast-icon">👑</span>
+  <span>مرحباً بكم في كارينا ستور</span>
+</div>
+
+<div id="lightbox">
+  <button id="lightbox-close">✕</button>
+  <img id="lightbox-img" src="" alt="">
+</div>
+
+<nav id="nav">
+  <div class="nav-logo">⚜ Karena-MLLB</div>
+  <ul class="nav-links">
+    <li><a href="#hero">الرئيسية</a></li>
+    <li><a href="#gallery">المعرض</a></li>
+    <li><a href="#resources-section">الموارد</a></li>
+    <li><a href="#subscriptions">الاشتراكات</a></li>
+    <li><a href="#chatroom">دردشة</a></li>
+    <li><a onclick="openPage('order')" style="cursor:none;">🛒 اطلب الآن</a></li>
+    <li><a onclick="openPage('contact')" style="cursor:none;">📲 تواصل</a></li>
+  </ul>
+  <div class="mobile-nav-btns">
+    <button class="mob-btn" onclick="openPage('order')">🛒</button>
+    <button class="mob-btn" onclick="openPage('contact')">📲</button>
+    <button class="mob-btn" onclick="document.getElementById('secret-trigger').click()">🐉</button>
+  </div>
+</nav>
+
+<!-- Secret invisible trigger (click dragon icon in footer 5 times) -->
+<div id="secret-trigger" style="display:none;" onclick="openVideoAdmin()"></div>
+
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="aurora">
+    <div class="aurora-band" style="background:linear-gradient(135deg,#1a3a8a,#4488cc);top:20%;animation-duration:12s;"></div>
+    <div class="aurora-band" style="background:linear-gradient(135deg,#6b1a1a,#cc4400);top:50%;animation-duration:16s;animation-delay:-4s;opacity:0.1;"></div>
+    <div class="aurora-band" style="background:linear-gradient(135deg,#0a2a5a,#2266bb);top:70%;animation-duration:14s;animation-delay:-8s;"></div>
+  </div>
+  <div class="rays" id="rays"></div>
+  <div class="hero-orb" style="width:550px;height:550px;background:rgba(34,85,170,0.28);top:-120px;right:-120px;"></div>
+  <div class="hero-orb" style="width:420px;height:420px;background:rgba(139,26,26,0.18);bottom:-90px;left:-90px;animation-delay:-2s;"></div>
+  <!-- Floating runes -->
+  <div class="rune" style="top:20%;right:5%;animation-duration:5s;">ᚠ</div>
+  <div class="rune" style="top:60%;right:8%;animation-duration:7s;animation-delay:-2s;">ᚢ</div>
+  <div class="rune" style="top:30%;left:5%;animation-duration:6s;animation-delay:-1s;">ᚱ</div>
+  <div class="rune" style="top:70%;left:7%;animation-duration:8s;animation-delay:-3s;">ᚷ</div>
+  <div class="hero-content">
+    <div class="hero-image-wrap">
+      <div class="hero-img-frame">
+        <img src="karena1.png" alt="Karena MLLB" class="hero-img" width="700" height="500">
+      </div>
+    </div>
+    <div class="hero-text">
+      <div class="hero-badge">✦ ملكة الميدان ✦</div>
+      <h1 class="hero-title">KARENA-MLLB</h1>
+      <p class="hero-subtitle">⚔ القوة · الحكمة · الانتصار ⚔</p>
+      <p class="hero-desc">انضم إلى إمبراطورية لا تُهزم. بناء القلاع، تحريك الجيوش، والسيطرة على عالم فاتحون العصر الذهبي. تجربة لا مثيل لها تنتظرك.</p>
+      <div class="btn-group">
+        <button onclick="openPage('order')" class="btn-primary">🛒 اطلب موارد أو بوت</button>
+        <button onclick="openPage('contact')" class="btn-secondary">📲 تواصل معنا</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"><div class="divider-line"></div><span class="divider-icon">✦</span><div class="divider-line"></div></div>
+
+<section id="gallery">
+  <div class="section-header">
+    <span class="section-label">✦ لقطات الميدان ✦</span>
+    <h2 class="section-title">معرض الملكة</h2>
+  </div>
+  <div class="gallery-masonry" id="galleryMasonry">
+    <div class="gallery-item" onclick="openLightbox('karena2.png')"><img src="karena2.png" alt="Karena"><div class="gallery-overlay">👑 سيدة لا تُقهر · تتربع على عرش الميدان</div></div>
+    <div class="gallery-item" onclick="openLightbox('karena3.png')"><img src="karena3.png" alt="Karena"><div class="gallery-overlay">⚔️ حيث تحل الملكة يرتجف الأعداء</div></div>
+    <div class="gallery-item" onclick="openLightbox('karena4.png')"><img src="karena4.png" alt="Karena"><div class="gallery-overlay">🏰 إمبراطورية شُيِّدت بالعزم والنار</div></div>
+    <div class="gallery-item" onclick="openLightbox('karena11.png')"><img src="karena11.png" alt="Karena"><div class="gallery-overlay">🌟 نجمة الميدان · لا يحجبها سحاب</div></div>
+    <div class="gallery-item" onclick="openLightbox('karena9.png')"><img src="karena9.png" alt="Karena"><div class="gallery-overlay">🔥 اللهب الذي لا يُخمد · مجد أبدي</div></div>
+    <div class="gallery-item" onclick="openLightbox('karena7.png')"><img src="karena7.png" alt="Karena"><div class="gallery-overlay">✨ بريق الذهب في كل مكان تطأه</div></div>
+    <div class="gallery-item" onclick="openLightbox('karena8.png')"><img src="karena8.png" alt="Karena"><div class="gallery-overlay">⚡ القوة والجمال في صورة واحدة</div></div>
+    <div class="gallery-item" onclick="openLightbox('karena6.png')"><img src="karena6.png" alt="Karena"><div class="gallery-overlay">🌙 ملكة الليل · تكتب التاريخ بسيفها</div></div>
+    <div class="gallery-item" onclick="openLightbox('karena10.png')"><img src="karena10.png" alt="Karena"><div class="gallery-overlay">🏆 على قمة الأمجاد · لا أحد يبلغها</div></div>
+    <div class="gallery-item" onclick="openLightbox('karena5.png')"><img src="karena5.png" alt="Karena"><div class="gallery-overlay">💎 تاج من الألماس لا يُشترى · يُستحق</div></div>
+  </div>
+</section>
+
+<div class="divider"><div class="divider-line"></div><span class="divider-icon">⚜</span><div class="divider-line"></div></div>
+
+<section id="features">
+  <div class="section-header">
+    <span class="section-label">✦ ما تحصل عليه ✦</span>
+    <h2 class="section-title">القوة الكاملة</h2>
+  </div>
+  <div class="features-grid">
+    <div class="feature-card"><span class="feature-icon">⚔️</span><h3 class="feature-title">قلاع لا تُقهر</h3><p class="feature-desc">احكم بناء إمبراطوريتك بقلاع بتصميمات دفاعية متقدمة لا يخترقها أحد</p></div>
+    <div class="feature-card"><span class="feature-icon">🤖</span><h3 class="feature-title">بوتات ذكية 24/7</h3><p class="feature-desc">بوتات تعمل لأجلك دون توقف — تجمع الموارد وتبني وتتدرب وأنت نائم</p></div>
+    <div class="feature-card"><span class="feature-icon">💰</span><h3 class="feature-title">موارد بلا حدود</h3><p class="feature-desc">احصل على كل ما تحتاجه لتطوير جيشك وتوسيع نفوذك عبر الممالك</p></div>
+    <div class="feature-card"><span class="feature-icon">⚡</span><h3 class="feature-title">سرعة تتجاوز الجميع</h3><p class="feature-desc">بناء وتدريب وتحرك بسرعة تفوق منافسيك وتضمن لك الريادة دائماً</p></div>
+  </div>
+</section>
+
+<section id="stats">
+  <div class="divider"><div class="divider-line"></div><span class="divider-icon">♛</span><div class="divider-line"></div></div>
+  <div class="stats-row">
+    <div class="stat-item"><span class="stat-num" data-target="5000">0</span><span class="stat-label">فاتح انضم</span></div>
+    <div class="stat-item"><span class="stat-num" data-target="24">0</span><span class="stat-label">ساعة دعم</span></div>
+    <div class="stat-item"><span class="stat-num" data-target="99">0</span><span class="stat-label">% رضا العملاء</span></div>
+    <div class="stat-item"><span class="stat-num" data-target="1">0</span><span class="stat-label">ملكة لا تُهزم</span></div>
+  </div>
+</section>
+
+<div class="divider"><div class="divider-line"></div><span class="divider-icon">✦</span><div class="divider-line"></div></div>
+
+<section id="resources-section">
+  <div class="section-header">
+    <span class="section-label">✦ احسب طلبك ✦</span>
+    <h2 class="section-title">اطلب الموارد</h2>
+  </div>
+  <div class="resource-calculator">
+    <div class="resource-row">
+      <div class="res-icon-name"><span class="res-icon">⚙️</span><div><div class="res-name">الحديد</div><div class="res-base-price" id="iron-base-label">السعر: 150 جنيه / مليار</div></div></div>
+      <div class="res-qty-wrap">
+        <button class="res-qty-btn" onclick="changeQty('iron',-0.5)">−</button>
+        <input class="res-qty-input" id="qty-iron" type="number" value="0" min="0" step="0.5" oninput="calcAll()">
+        <button class="res-qty-btn" onclick="changeQty('iron',0.5)">+</button>
+      </div>
+      <div><div class="res-price-tag" id="price-iron">0</div><div class="res-unit">جنيه</div></div>
+    </div>
+    <div class="resource-row">
+      <div class="res-icon-name"><span class="res-icon">🌾</span><div><div class="res-name">القمح</div><div class="res-base-price" id="wheat-base-label">السعر: 60 جنيه / مليار</div></div></div>
+      <div class="res-qty-wrap">
+        <button class="res-qty-btn" onclick="changeQty('wheat',-0.5)">−</button>
+        <input class="res-qty-input" id="qty-wheat" type="number" value="0" min="0" step="0.5" oninput="calcAll()">
+        <button class="res-qty-btn" onclick="changeQty('wheat',0.5)">+</button>
+      </div>
+      <div><div class="res-price-tag" id="price-wheat">0</div><div class="res-unit">جنيه</div></div>
+    </div>
+    <div class="resource-row">
+      <div class="res-icon-name"><span class="res-icon">🪵</span><div><div class="res-name">الخشب</div><div class="res-base-price" id="wood-base-label">السعر: 15 جنيه / مليار</div></div></div>
+      <div class="res-qty-wrap">
+        <button class="res-qty-btn" onclick="changeQty('wood',-0.5)">−</button>
+        <input class="res-qty-input" id="qty-wood" type="number" value="0" min="0" step="0.5" oninput="calcAll()">
+        <button class="res-qty-btn" onclick="changeQty('wood',0.5)">+</button>
+      </div>
+      <div><div class="res-price-tag" id="price-wood">0</div><div class="res-unit">جنيه</div></div>
+    </div>
+    <div class="calc-total">
+      <div class="calc-total-label">الإجمالي</div>
+      <div><span class="calc-total-price" id="total-price">0</span> <span style="color:rgba(245,230,200,0.45);font-size:0.82rem;font-family:'Cinzel',serif;">جنيه</span></div>
+    </div>
+    <div class="calc-note">كل 500 مليون إضافية = نص سعر الوحدة الأساسية</div>
+    <button class="order-resource-btn" onclick="orderResources()">⚔ اطلب الموارد الآن</button>
+  </div>
+</section>
+
+<section id="subscriptions">
+  <div class="section-header">
+    <span class="section-label">✦ باقات الاشتراك ✦</span>
+    <h2 class="section-title">اختر باقتك</h2>
+  </div>
+  <div class="discount-banner"><span class="discount-tag">🔥 خصم 10% على جميع الباقات - لفترة محدودة!</span></div>
+  <div class="plans-grid" id="plansGrid"></div>
+</section>
+
+<div class="divider"><div class="divider-line"></div><span class="divider-icon">💬</span><div class="divider-line"></div></div>
+
+<!-- ===== CHAT ROOM ===== -->
+<section id="chatroom">
+  <div class="section-header">
+    <span class="section-label">✦ تجمع الفاتحين ✦</span>
+    <h2 class="section-title">غرفة الدردشة</h2>
+    <p style="font-family:'Cinzel',serif;font-size:0.75rem;color:rgba(245,230,200,0.45);margin-top:12px;letter-spacing:0.1em;">تحدث مع المجتمع · شارك انتصاراتك · اطرح أسئلتك</p>
+  </div>
+  <div class="chat-container">
+    <div class="chat-box">
+      <div class="chat-header">
+        <span class="chat-header-icon">🐉</span>
+        <span class="chat-header-title">ميدان الملكة - غرفة مباشرة</span>
+        <div class="chat-online-dot"></div>
+        <span class="chat-online-label" id="online-count">مباشر</span>
+        <span class="chat-count-badge" id="msg-count-badge">0 رسالة</span>
+      </div>
+      <div class="chat-messages" id="chat-messages">
+        <div class="chat-empty">
+          <span class="chat-empty-icon">👑</span>
+          جاري تحميل الرسائل...
+        </div>
+      </div>
+      <div class="chat-typing" id="chat-typing">
+        <div class="typing-dot"></div>
+        <div class="typing-dot"></div>
+        <div class="typing-dot"></div>
+        <span class="chat-typing-label">شخص ما يكتب...</span>
+      </div>
+      <div class="chat-input-area">
+        <div class="emoji-picker" id="emoji-picker">
+          <span class="emoji-option" onclick="addEmoji('⚔️')">⚔️</span>
+          <span class="emoji-option" onclick="addEmoji('🏰')">🏰</span>
+          <span class="emoji-option" onclick="addEmoji('👑')">👑</span>
+          <span class="emoji-option" onclick="addEmoji('🔥')">🔥</span>
+          <span class="emoji-option" onclick="addEmoji('💰')">💰</span>
+          <span class="emoji-option" onclick="addEmoji('⚡')">⚡</span>
+          <span class="emoji-option" onclick="addEmoji('🤖')">🤖</span>
+          <span class="emoji-option" onclick="addEmoji('💎')">💎</span>
+          <span class="emoji-option" onclick="addEmoji('🌟')">🌟</span>
+          <span class="emoji-option" onclick="addEmoji('🏆')">🏆</span>
+          <span class="emoji-option" onclick="addEmoji('🛡️')">🛡️</span>
+          <span class="emoji-option" onclick="addEmoji('🗡️')">🗡️</span>
+          <span class="emoji-option" onclick="addEmoji('🐉')">🐉</span>
+          <span class="emoji-option" onclick="addEmoji('✨')">✨</span>
+          <span class="emoji-option" onclick="addEmoji('😎')">😎</span>
+          <span class="emoji-option" onclick="addEmoji('🫡')">🫡</span>
+        </div>
+        <div class="chat-name-row">
+          <input class="chat-name-input" id="chat-username" placeholder="اسمك في اللعبة..." maxlength="20">
+          <button class="chat-emoji-btn" onclick="toggleEmojiPicker()" title="إيموجي">😊</button>
+        </div>
+        <div class="chat-msg-row">
+          <textarea class="chat-text-input" id="chat-input" placeholder="اكتب رسالتك هنا..." rows="1" maxlength="300" onkeydown="handleChatKey(event)" oninput="autoGrow(this)"></textarea>
+          <button class="chat-send-btn" onclick="sendMessage()">⚡</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"><div class="divider-line"></div><span class="divider-icon">✦</span><div class="divider-line"></div></div>
+
+<section id="cta">
+  <div class="cta-inner">
+    <h2 class="cta-title">🏰 ابدأ فتحك الآن</h2>
+    <p class="cta-desc">تواصل مع Karena-MLLB مباشرةً وانضم إلى آلاف الفاتحين الذين يكتبون تاريخهم في فاتحون العصر الذهبي</p>
+    <div class="cta-btns-row">
+      <button onclick="openPage('order')" class="btn-primary cta-big-btn">🛒 اطلب موارد أو بوتات</button>
+      <button onclick="openPage('contact')" class="btn-secondary cta-big-btn">📲 تواصل معنا</button>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo">⚜ KARENA-MLLB ⚜</div>
+  <p class="footer-copy">MLLB · فاتحون العصر الذهبي · كل الحقوق محفوظة</p>
+  <!-- Secret: click 5 times to open video admin -->
+  <button id="footer-secret" onclick="secretClick()" style="background:none;border:none;color:rgba(245,230,200,0.03);font-size:0.65rem;cursor:none;margin-top:12px;font-family:'Cinzel',serif;letter-spacing:0.1em;">🐉</button>
+</footer>
+
+<!-- ORDER MODAL -->
+<div class="page-overlay" id="page-order">
+  <div class="page-overlay-bg" onclick="closePage('order')"></div>
+  <div class="page-modal">
+    <div class="page-modal-top-deco"></div>
+    <button class="page-modal-close" onclick="closePage('order')">✕</button>
+    <div class="page-modal-header">
+      <span class="page-modal-icon">⚔️</span>
+      <h2 class="page-modal-title">ارفع قوتك الآن</h2>
+      <p class="page-modal-sub">✦ موارد · بوتات · خدمات فاتحون ✦</p>
+    </div>
+    <div class="modal-tabs">
+      <button class="modal-tab active" onclick="switchOrderTab('type')">نوع الطلب</button>
+      <button class="modal-tab" onclick="switchOrderTab('videos')">فيديوهات القلاع</button>
+      <button class="modal-tab" onclick="switchOrderTab('payment')">طريقة الدفع</button>
+    </div>
+    <div class="tab-content active" id="tab-type">
+      <div id="order-form-wrap">
+        <p class="form-label" style="margin-bottom:12px;">اختر نوع الطلب</p>
+        <div class="order-grid">
+          <div class="order-card" onclick="selectOrder(this,'resources')"><span class="check">✓</span><span class="order-card-icon">💰</span><div class="order-card-name">موارد</div><div class="order-card-desc">حديد · قمح · خشب</div></div>
+          <div class="order-card" onclick="selectOrder(this,'bots')"><span class="check">✓</span><span class="order-card-icon">🤖</span><div class="order-card-name">بوتات</div><div class="order-card-desc">بوت تلقائي يعمل 24/7</div></div>
+          <div class="order-card" onclick="selectOrder(this,'both')"><span class="check">✓</span><span class="order-card-icon">⚡</span><div class="order-card-name">موارد + بوت</div><div class="order-card-desc">الباقة الكاملة</div></div>
+          <div class="order-card" onclick="selectOrder(this,'castle')"><span class="check">✓</span><span class="order-card-icon">🏰</span><div class="order-card-name">تطوير قلعة</div><div class="order-card-desc">رفع مستوى قلعتك</div></div>
+        </div>
+        <div id="bot-plans-selector">
+          <p class="form-label" style="margin-bottom:10px;">اختر مدة اشتراك البوت</p>
+          <div id="bot-plan-cards" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;"></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">اسمك في اللعبة</label>
+          <input class="form-input" type="text" placeholder="اكتب اسمك هنا..." id="order-name">
+        </div>
+        <div class="form-group">
+          <label class="form-label">تفاصيل الطلب / رقم التلفون</label>
+          <textarea class="form-textarea" placeholder="أي تفاصيل إضافية..." id="order-details"></textarea>
+        </div>
+        <button class="submit-btn" onclick="submitOrder()">⚔ أرسل الطلب عبر واتساب</button>
+      </div>
+      <div class="submit-success" id="order-success">
+        <span class="submit-success-icon">🎉</span>
+        <div class="submit-success-text">تم إرسال طلبك!</div>
+        <div class="submit-success-sub">سيتم فتح واتساب لإتمام الطلب مع Karena-MLLB</div>
+      </div>
+    </div>
+    <div class="tab-content" id="tab-videos">
+      <p class="form-label" style="margin-bottom:16px;">شاهد فيديوهات القلاع قبل طلبك</p>
+      <div class="videos-grid" id="castleVideosGrid"></div>
+    </div>
+    <div class="tab-content" id="tab-payment">
+      <p class="form-label" style="margin-bottom:14px;">اختر طريقة الدفع</p>
+      <div class="payment-methods">
+        <div class="pay-card" onclick="selectPayment(this,'vodafone')"><span class="pay-icon">📱</span><div class="pay-name">فودافون كاش</div></div>
+        <div class="pay-card" onclick="selectPayment(this,'binance')"><span class="pay-icon">🪙</span><div class="pay-name">Binance</div></div>
+        <div class="pay-card" onclick="selectPayment(this,'weyiraq')"><span class="pay-icon">🏦</span><div class="pay-name">وي العراق</div></div>
+      </div>
+      <div class="pay-info-box" id="pay-info">
+        <div class="pay-info-label" id="pay-info-label"></div>
+        <div class="pay-info-value" id="pay-info-value"></div>
+        <button class="pay-copy-btn" onclick="copyPayInfo()">📋 نسخ</button>
+      </div>
+      <div style="margin-top:20px;padding:14px;background:rgba(201,150,42,0.04);border:1px solid rgba(201,150,42,0.1);border-radius:8px;text-align:center;">
+        <p style="font-family:'Cinzel',serif;font-size:0.72rem;color:rgba(245,230,200,0.38);">بعد الدفع أرسل صورة الإيصال عبر واتساب أو تيليجرام</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CONTACT MODAL -->
+<div class="page-overlay" id="page-contact">
+  <div class="page-overlay-bg" onclick="closePage('contact')"></div>
+  <div class="page-modal">
+    <div class="page-modal-top-deco"></div>
+    <button class="page-modal-close" onclick="closePage('contact')">✕</button>
+    <div class="page-modal-header">
+      <span class="page-modal-icon">👑</span>
+      <h2 class="page-modal-title">تواصل معنا</h2>
+      <p class="page-modal-sub">✦ نحن هنا لك في أي وقت ✦</p>
+    </div>
+    <div class="contact-options">
+      <a href="https://t.me/KARENA985" target="_blank" class="contact-card telegram">
+        <div class="contact-logo">✈️</div>
+        <div class="contact-info"><div class="contact-platform">Telegram</div><div class="contact-name">@KARENA985</div><div class="contact-desc">تواصل معنا مباشرة على تيليجرام لأسرع رد ودعم فوري</div></div>
+        <div class="contact-arrow">←</div>
+      </a>
+      <div class="contact-divider"><div class="contact-divider-line"></div><span class="contact-divider-txt">أو</span><div class="contact-divider-line"></div></div>
+      <a href="https://wa.me/201018351663" target="_blank" class="contact-card whatsapp">
+        <div class="contact-logo">💬</div>
+        <div class="contact-info"><div class="contact-platform">WhatsApp</div><div class="contact-name">+201018351663</div><div class="contact-desc">راسلنا على واتساب لطلب الخدمات أو الاستفسار عن أي شيء</div></div>
+        <div class="contact-arrow">←</div>
+      </a>
+      <div style="text-align:center;margin-top:16px;padding:16px;background:rgba(201,150,42,0.04);border:1px solid rgba(201,150,42,0.1);border-radius:10px;">
+        <p style="font-family:'Cinzel',serif;font-size:0.75rem;letter-spacing:0.12em;color:rgba(245,230,200,0.4);margin-bottom:7px;">ساعات التواصل</p>
+        <p style="font-family:'Cinzel Decorative',cursive;font-size:0.95rem;color:var(--gold-light);">دائماً هنا لك 🕐</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="floating-btns">
+  <a href="https://t.me/KARENA985" target="_blank" class="float-btn tg">✈️</a>
+  <a href="https://wa.me/201018351663" target="_blank" class="float-btn wa">💬</a>
+</div>
+
+<!-- ===== HIDDEN VIDEO ADMIN PANEL ===== -->
+<div id="video-admin-overlay">
+  <div class="vadmin-panel">
+    <!-- LOGIN -->
+    <div id="vadmin-login" class="vadmin-login-wrap">
+      <div class="vadmin-login-box">
+        <div style="font-family:'Cinzel Decorative',cursive;font-size:1.5rem;background:linear-gradient(135deg,var(--gold-bright),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:6px;">🐉 لوحة الفيديوهات</div>
+        <p style="font-family:'Cinzel',serif;font-size:0.7rem;color:rgba(245,230,200,0.35);letter-spacing:0.18em;margin-bottom:22px;">KARENA SECRET PANEL</p>
+        <input class="vadmin-pass-input" type="password" id="vadmin-pass" placeholder="كلمة السر السرية..." onkeypress="if(event.key==='Enter')checkVAdmin()">
+        <button class="vadmin-btn" onclick="checkVAdmin()" style="width:100%;padding:12px;font-size:0.9rem;margin-bottom:10px;">دخول 🔑</button>
+        <button onclick="closeVAdmin()" style="background:none;border:none;color:rgba(245,230,200,0.28);font-family:'Cinzel',serif;font-size:0.7rem;cursor:pointer;letter-spacing:0.1em;">إلغاء</button>
+      </div>
+    </div>
+    <!-- DASHBOARD -->
+    <div id="vadmin-dashboard" style="display:none;padding-top:20px;">
+      <div class="vadmin-header">
+        <div class="vadmin-title">🐉 لوحة إدارة الفيديوهات</div>
+        <div class="vadmin-subtitle">أضف وأدر فيديوهات القلاع · سرية تامة</div>
+      </div>
+
+      <!-- ADD VIDEO BY URL -->
+      <div class="vadmin-section">
+        <div class="vadmin-section-title">🔗 إضافة فيديو برابط</div>
+        <input class="vadmin-input" id="vad-title" placeholder="عنوان الفيديو (مثل: قلعة مستوى 25)">
+        <input class="vadmin-input" id="vad-url" placeholder="رابط الفيديو (يوتيوب، تيليجرام...)" dir="ltr" style="font-family:monospace;">
+        <button class="vadmin-btn" onclick="vadAddVideo()">+ إضافة فيديو</button>
+      </div>
+
+      <!-- UPLOAD VIDEO FILE -->
+      <div class="vadmin-section">
+        <div class="vadmin-section-title">📂 رفع فيديو من الجهاز</div>
+        <p style="font-family:'Cinzel',serif;font-size:0.72rem;color:rgba(245,230,200,0.4);margin-bottom:12px;letter-spacing:0.06em;">الفيديو سيحفظ في المتصفح مؤقتاً (للعرض فقط)</p>
+        <input class="vadmin-input" id="vad-upload-title" placeholder="عنوان الفيديو المرفوع...">
+        <label style="display:block;border:2px dashed rgba(201,150,42,0.25);border-radius:10px;padding:20px;text-align:center;cursor:pointer;transition:all 0.3s;margin-bottom:10px;" onmouseover="this.style.borderColor='var(--gold)'" onmouseout="this.style.borderColor='rgba(201,150,42,0.25)'">
+          <input type="file" accept="video/*" style="display:none;" id="vad-file-input" onchange="vadUploadVideo(event)">
+          <span style="font-size:2rem;display:block;margin-bottom:8px;">🎬</span>
+          <span style="font-family:'Cinzel',serif;font-size:0.75rem;color:rgba(245,230,200,0.45);">اضغط لاختيار فيديو</span>
+        </label>
+      </div>
+
+      <!-- VIDEOS LIST -->
+      <div class="vadmin-section">
+        <div class="vadmin-section-title">📋 الفيديوهات الحالية (<span id="vad-count">0</span>)</div>
+        <div class="vadmin-video-list" id="vadmin-video-list">
+          <div style="color:rgba(245,230,200,0.28);font-family:'Cinzel',serif;font-size:0.75rem;text-align:center;padding:20px;">لا توجد فيديوهات بعد</div>
+        </div>
+      </div>
+
+      <!-- CHANGE PASSWORD -->
+      <div class="vadmin-section">
+        <div class="vadmin-section-title">🔐 تغيير كلمة سر اللوحة</div>
+        <input class="vadmin-input" id="vad-new-pass" type="password" placeholder="كلمة السر الجديدة..." dir="ltr">
+        <button class="vadmin-btn" onclick="vadChangePass()">تغيير كلمة السر</button>
+      </div>
+
+      <div style="text-align:center;padding:16px;display:flex;gap:12px;justify-content:center;">
+        <button class="vadmin-btn" onclick="saveVAdminToLocal()">💾 حفظ</button>
+        <button class="vadmin-btn vadmin-btn-danger" onclick="closeVAdmin()">إغلاق</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== DRAGON CURSOR =====
+const dragonEl = document.getElementById('dragon-cursor');
+const ringEl = document.getElementById('cursor-ring');
+let mx = 0, my = 0, dx = 0, dy = 0, lx = 0, ly = 0, fireT = 0;
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+function animDragon() {
+  dx += (mx - dx) * 0.16;
+  dy += (my - dy) * 0.16;
+  dragonEl.style.left = dx + 'px';
+  dragonEl.style.top = dy + 'px';
+  // Ring lags more
+  const rx = dx + (mx - dx) * 0.25;
+  const ry = dy + (my - dy) * 0.25;
+  ringEl.style.left = rx + 'px';
+  ringEl.style.top = ry + 'px';
+  // Tilt
+  const vx = mx - lx, vy = my - ly;
+  const spd = Math.sqrt(vx*vx + vy*vy);
+  const tx = Math.max(-18, Math.min(18, vy * 1.2));
+  const ty = Math.max(-18, Math.min(18, -vx * 1.2));
+  const sc = 1 + Math.min(spd * 0.012, 0.35);
+  dragonEl.style.transform = `translate(-50%,-50%) rotateX(${tx}deg) rotateY(${ty}deg) scale(${sc})`;
+  // Fire trail
+  fireT++;
+  if (spd > 5 && fireT % 2 === 0) spawnFire(dx, dy, vx, vy);
+  lx = mx; ly = my;
+  requestAnimationFrame(animDragon);
+}
+animDragon();
+
+// Click burst
+document.addEventListener('click', e => {
+  for (let i = 0; i < 10; i++) spawnFire(e.clientX, e.clientY, (Math.random()-.5)*8, (Math.random()-.5)*8, true);
+});
+
+function spawnFire(x, y, vx, vy, burst=false) {
+  const p = document.createElement('div');
+  p.className = 'fire-particle';
+  const sz = burst ? (4 + Math.random()*12) : (2 + Math.random()*5);
+  const cols = ['#ff6600','#ff3300','#ffaa00','#ff2200','#ffcc00','#ff8800','#ffee00'];
+  const col = cols[Math.floor(Math.random()*cols.length)];
+  const fdx = (Math.random()-.5)*50 - vx*2.5;
+  const fdy = (Math.random()-.5)*50 - vy*2.5 - 25;
+  const dur = 0.35 + Math.random()*0.45;
+  p.style.cssText = `left:${x}px;top:${y}px;width:${sz}px;height:${sz}px;background:${col};box-shadow:0 0 ${sz*2}px ${col};--dx:${fdx}px;--dy:${fdy}px;--dur:${dur}s;`;
+  document.body.appendChild(p);
+  setTimeout(() => p.remove(), dur * 1000 + 100);
+}
+
+// ===== CONFIG =====
+let VADMIN_PASS = localStorage.getItem('karena_vadmin_pass') || 'dragon2025';
+let CONFIG = JSON.parse(localStorage.getItem('karena_config') || 'null') || {
+  prices: { iron: 150, wheat: 60, wood: 15 },
+  plans: [
+    { name:'شهر واحد', icon:'🌙', price:300, duration:1, featured:false, features:['بوت 24/7','دعم فوري','موارد أساسية'] },
+    { name:'شهرين', icon:'⭐', price:450, duration:2, featured:true, features:['بوت 24/7','أولوية الدعم','موارد مضاعفة','قلعة VIP'] },
+    { name:'3 شهور', icon:'👑', price:900, duration:3, featured:false, features:['بوت 24/7','دعم VIP','موارد بلا حدود','قلعة ملكية','خصم إضافي'] },
+    { name:'شهر مجاني', icon:'🎁', price:0, duration:0, free:true, featured:false, features:['حسب العرض','تواصل معنا','محدود'] }
+  ],
+  payment: { vodafone:'01018351663', binance:'1081070582', weyiraq:'07801234567 07719986976\nتحويل رصيد اسيا: 07719986976\nتحويل من سوبر كي: 07719986976\nتحويل FIB: 07719986976\nماستر كارد: 5556960135384560\nرقم حساب: 7115639549' },
+  gallery: [],
+  castleVideos: []
+};
+function saveConfig() { localStorage.setItem('karena_config', JSON.stringify(CONFIG)); }
+
+// ===== PARTICLES =====
+const pCont = document.getElementById('particles');
+const pN = window.innerWidth < 600 ? 25 : 55;
+for(let i=0;i<pN;i++){
+  const p=document.createElement('div'); p.className='particle';
+  const sz=Math.random()*4+1;
+  const cols=['rgba(201,150,42,0.7)','rgba(240,192,64,0.5)','rgba(255,224,102,0.4)','rgba(34,85,170,0.5)','rgba(139,26,26,0.4)'];
+  p.style.cssText=`width:${sz}px;height:${sz}px;left:${Math.random()*100}%;background:${cols[Math.floor(Math.random()*cols.length)]};animation-duration:${8+Math.random()*18}s;animation-delay:${Math.random()*18}s;`;
+  pCont.appendChild(p);
+}
+
+// ===== RAYS =====
+const raysEl = document.getElementById('rays');
+for(let i=0;i<14;i++){
+  const r=document.createElement('div'); r.className='ray';
+  const a=(360/14)*i;
+  r.style.setProperty('--angle',`${a}deg`);
+  r.style.transform=`rotate(${a}deg)`;
+  r.style.animationDuration=`${16+i*0.8}s`;
+  raysEl.appendChild(r);
+}
+
+// ===== NAV =====
+window.addEventListener('scroll',()=>document.getElementById('nav').classList.toggle('scrolled',window.scrollY>60));
+
+// ===== WELCOME TOAST =====
+window.addEventListener('load',()=>{
+  const t=document.getElementById('welcome-toast');
+  setTimeout(()=>{ t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),4000); }, 1200);
+});
+
+// ===== SECRET TRIGGER =====
+let secretClicks = 0, secretTimer;
+function secretClick() {
+  secretClicks++;
+  clearTimeout(secretTimer);
+  secretTimer = setTimeout(()=>secretClicks=0, 3000);
+  if(secretClicks >= 5) { secretClicks=0; openVideoAdmin(); }
+}
+
+// ===== INTERSECTION OBSERVER =====
+const io = new IntersectionObserver(entries=>{
+  entries.forEach((e,i)=>{if(e.isIntersecting)setTimeout(()=>e.target.classList.add('in-view'),i*90);});
+},{threshold:0.1});
+document.querySelectorAll('.gallery-item,.feature-card,.stat-item,.plan-card').forEach(el=>io.observe(el));
+
+const countIO = new IntersectionObserver(entries=>{
+  entries.forEach(entry=>{
+    if(entry.isIntersecting){
+      const el=entry.target.querySelector('.stat-num');
+      const target=parseInt(el.dataset.target);
+      let cur=0; const step=Math.ceil(target/60);
+      const t=setInterval(()=>{cur=Math.min(cur+step,target);el.textContent=cur.toLocaleString();if(cur>=target)clearInterval(t);},18);
+      countIO.unobserve(entry.target);
+    }
+  });
+},{threshold:0.5});
+document.querySelectorAll('.stat-item').forEach(el=>countIO.observe(el));
+
+// ===== LIGHTBOX =====
+const lb=document.getElementById('lightbox');
+function openLightbox(src){document.getElementById('lightbox-img').src=src;lb.classList.add('open');}
+document.getElementById('lightbox-close').onclick=()=>lb.classList.remove('open');
+lb.onclick=e=>{if(e.target===lb)lb.classList.remove('open');};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){lb.classList.remove('open');closePage('order');closePage('contact');closeVAdmin();}});
+
+// ===== PAGE SYSTEM =====
+function openPage(n){document.getElementById('page-'+n).classList.add('open');document.body.style.overflow='hidden';}
+function closePage(n){document.getElementById('page-'+n).classList.remove('open');document.body.style.overflow='';}
+
+// ===== ORDER TABS =====
+function switchOrderTab(name){
+  document.querySelectorAll('.modal-tab').forEach((t,i)=>t.classList.toggle('active',['type','videos','payment'][i]===name));
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  if(name==='videos') renderCastleVideosModal();
+}
+
+// ===== ORDER FORM =====
+let selectedType='', selectedBotPlan=null;
+function selectOrder(card,type){
+  document.querySelectorAll('.order-card').forEach(c=>c.classList.remove('selected'));
+  card.classList.add('selected'); selectedType=type; selectedBotPlan=null;
+  const show=type==='bots'||type==='both';
+  document.getElementById('bot-plans-selector').style.display=show?'block':'none';
+  if(show) renderBotPlanCards();
+}
+function renderBotPlanCards(){
+  const c=document.getElementById('bot-plan-cards'); c.innerHTML='';
+  CONFIG.plans.forEach(plan=>{
+    if(plan.free) return;
+    const d=document.createElement('div');
+    d.style.cssText='border:1px solid rgba(201,150,42,0.2);border-radius:8px;padding:12px 8px;text-align:center;cursor:pointer;background:rgba(10,22,40,0.6);transition:all 0.3s;';
+    d.innerHTML=`<div style="font-size:1.4rem;margin-bottom:6px;">${plan.icon}</div><div style="font-family:'Cinzel',serif;font-size:0.75rem;color:var(--gold-light);margin-bottom:4px;">${plan.name}</div><div style="font-family:'Cinzel Decorative',cursive;font-size:1rem;color:var(--gold-bright);">${plan.price} جنيه</div>`;
+    d.onclick=()=>{c.querySelectorAll('div').forEach(x=>{ x.style.borderColor='rgba(201,150,42,0.2)'; x.style.background='rgba(10,22,40,0.6)'; }); d.style.borderColor='var(--gold-bright)'; d.style.background='rgba(201,150,42,0.08)'; selectedBotPlan=plan; };
+    c.appendChild(d);
+  });
+}
+function submitOrder(){
+  const name=document.getElementById('order-name').value.trim();
+  const det=document.getElementById('order-details').value.trim();
+  if(!selectedType){alert('اختر نوع الطلب أولاً');return;}
+  if(!name){alert('اكتب اسمك في اللعبة');return;}
+  const typeMap={resources:'موارد',bots:'بوتات',both:'موارد + بوت',castle:'تطوير قلعة'};
+  let msg=`🏰 طلب جديد - Karena-MLLB\n━━━━━━━━━━━━\n⚔️ النوع: ${typeMap[selectedType]}\n👤 الاسم: ${name}\n`;
+  if((selectedType==='bots'||selectedType==='both')&&selectedBotPlan) msg+=`🤖 باقة البوت: ${selectedBotPlan.name}\n💰 السعر: ${selectedBotPlan.price} جنيه\n`;
+  if(det) msg+=`📝 التفاصيل: ${det}\n`;
+  msg+=`━━━━━━━━━━━━\n✨ الموقع: Karena-MLLB Store`;
+  document.getElementById('order-form-wrap').style.display='none';
+  document.getElementById('order-success').style.display='block';
+  setTimeout(()=>window.open(`https://wa.me/201018351663?text=${encodeURIComponent(msg)}`,'_blank'),700);
+  setTimeout(()=>{
+    document.getElementById('order-form-wrap').style.display='block';
+    document.getElementById('order-success').style.display='none';
+    document.querySelectorAll('.order-card').forEach(c=>c.classList.remove('selected'));
+    document.getElementById('order-name').value='';
+    document.getElementById('order-details').value='';
+    document.getElementById('bot-plans-selector').style.display='none';
+    selectedType=''; selectedBotPlan=null;
+  },5000);
+}
+
+// ===== PAYMENT =====
+function selectPayment(card,m){
+  document.querySelectorAll('.pay-card').forEach(c=>c.classList.remove('selected'));
+  card.classList.add('selected');
+  const info={vodafone:{label:'رقم فودافون كاش',value:CONFIG.payment.vodafone},binance:{label:'Binance UID',value:CONFIG.payment.binance},weyiraq:{label:'تفاصيل وي العراق',value:CONFIG.payment.weyiraq}};
+  document.getElementById('pay-info-label').textContent=info[m].label;
+  document.getElementById('pay-info-value').textContent=info[m].value;
+  document.getElementById('pay-info').classList.add('show');
+}
+function copyPayInfo(){
+  const v=document.getElementById('pay-info-value').textContent;
+  navigator.clipboard.writeText(v).then(()=>{const b=document.querySelector('.pay-copy-btn');b.textContent='✅ تم!';setTimeout(()=>b.textContent='📋 نسخ',1500);}).catch(()=>{const el=document.createElement('textarea');el.value=v;document.body.appendChild(el);el.select();document.execCommand('copy');document.body.removeChild(el);});
+}
+
+// ===== RESOURCE CALCULATOR =====
+function calcAll(){
+  const ir=parseFloat(document.getElementById('qty-iron').value)||0;
+  const wh=parseFloat(document.getElementById('qty-wheat').value)||0;
+  const wo=parseFloat(document.getElementById('qty-wood').value)||0;
+  const pi=CONFIG.prices.iron*ir, pw=CONFIG.prices.wheat*wh, pwd=CONFIG.prices.wood*wo;
+  document.getElementById('price-iron').textContent=pi.toFixed(1);
+  document.getElementById('price-wheat').textContent=pw.toFixed(1);
+  document.getElementById('price-wood').textContent=pwd.toFixed(1);
+  document.getElementById('total-price').textContent=(pi+pw+pwd).toFixed(1);
+}
+function changeQty(res,delta){
+  const inp=document.getElementById('qty-'+res);
+  inp.value=Math.max(0,Math.round((parseFloat(inp.value)||0+delta)*10)/10);
+  calcAll();
+}
+function updateResourceLabels(){
+  document.getElementById('iron-base-label').textContent=`السعر: ${CONFIG.prices.iron} جنيه / مليار`;
+  document.getElementById('wheat-base-label').textContent=`السعر: ${CONFIG.prices.wheat} جنيه / مليار`;
+  document.getElementById('wood-base-label').textContent=`السعر: ${CONFIG.prices.wood} جنيه / مليار`;
+}
+function orderResources(){
+  const ir=parseFloat(document.getElementById('qty-iron').value)||0;
+  const wh=parseFloat(document.getElementById('qty-wheat').value)||0;
+  const wo=parseFloat(document.getElementById('qty-wood').value)||0;
+  if(!ir&&!wh&&!wo){alert('اختر كمية أولاً');return;}
+  const tot=parseFloat(document.getElementById('total-price').textContent);
+  let msg=`🏰 طلب موارد - Karena-MLLB\n━━━━━━━━━━━━\n`;
+  if(ir>0)msg+=`⚙️ حديد: ${ir} مليار\n`;
+  if(wh>0)msg+=`🌾 قمح: ${wh} مليار\n`;
+  if(wo>0)msg+=`🪵 خشب: ${wo} مليار\n`;
+  msg+=`━━━━━━━━━━━━\n💰 الإجمالي: ${tot} جنيه`;
+  window.open(`https://wa.me/201018351663?text=${encodeURIComponent(msg)}`,'_blank');
+}
+
+// ===== PLANS =====
+function renderPlans(){
+  const g=document.getElementById('plansGrid'); g.innerHTML='';
+  CONFIG.plans.forEach((plan,i)=>{
+    const orig=plan.price>0?Math.round(plan.price/0.9):0;
+    const c=document.createElement('div');
+    c.className='plan-card'+(plan.featured?' featured':'');
+    c.style.transitionDelay=`${i*0.09}s`;
+    c.innerHTML=`${plan.featured?'<div class="plan-badge">الأكثر طلباً</div>':''}${plan.free?'<div class="plan-badge" style="background:#7ec8e3;color:#000;">عرض خاص</div>':''}${plan.price>0?'<div class="plan-discount-badge">خصم 10%</div>':''}<span class="plan-icon">${plan.icon}</span><div class="plan-name">${plan.name}</div>${plan.price>0?`<div class="plan-original-price">${orig} جنيه</div>`:''}<div class="plan-price">${plan.price===0?'مجاني':plan.price}</div><div class="plan-price-unit">${plan.price===0?'حسب العرض':'جنيه فقط'}</div><ul class="plan-features">${plan.features.map(f=>`<li>${f}</li>`).join('')}</ul><button class="plan-btn" onclick="subscribePlan(${i})">${plan.price===0?'تواصل معنا':'اشترك الآن'}</button>`;
+    g.appendChild(c); io.observe(c);
+  });
+}
+function subscribePlan(i){
+  const p=CONFIG.plans[i];
+  if(p.free){openPage('contact');return;}
+  const msg=`🤖 طلب اشتراك بوت - Karena-MLLB\n━━━━━━━━━━━━\n${p.icon} الباقة: ${p.name}\n💰 السعر: ${p.price} جنيه\n━━━━━━━━━━━━\nأريد الاشتراك في هذه الباقة`;
+  window.open(`https://wa.me/201018351663?text=${encodeURIComponent(msg)}`,'_blank');
+}
+
+// ===== GALLERY =====
+function renderGallery(){
+  const m=document.getElementById('galleryMasonry');
+  m.querySelectorAll('.dynamic-item').forEach(el=>el.remove());
+  CONFIG.gallery.forEach(media=>{
+    const item=document.createElement('div'); item.className='gallery-item dynamic-item';
+    if(media.type==='video'){
+      item.innerHTML=`<video src="${media.src}" muted loop preload="none" onclick="this.paused?this.play():this.pause()" playsinline></video><div class="gallery-overlay">${media.label||'فيديو'} ✦</div>`;
+    } else {
+      item.innerHTML=`<img src="${media.src}" alt="${media.label||''}"><div class="gallery-overlay">${media.label||'صورة'} ✦</div>`;
+      item.querySelector('img').addEventListener('click',function(){openLightbox(this.src);});
+    }
+    m.appendChild(item); io.observe(item);
+  });
+}
+
+// ===== CASTLE VIDEOS MODAL =====
+function renderCastleVideosModal(){
+  const g=document.getElementById('castleVideosGrid'); g.innerHTML='';
+  if(!CONFIG.castleVideos.length){g.innerHTML='<div class="no-videos-msg">📹 لا توجد فيديوهات بعد<br>سيتم إضافتها قريباً</div>';return;}
+  CONFIG.castleVideos.forEach(v=>{
+    const card=document.createElement('a'); card.href=v.url; card.target='_blank'; card.className='video-link-card';
+    card.innerHTML=`<div class="video-thumb">🎬</div><div><div class="video-info-title">${v.title}</div><div class="video-info-sub">اضغط للمشاهدة ▶</div></div>`;
+    g.appendChild(card);
+  });
+}
+
+// ===== HIDDEN VIDEO ADMIN =====
+function openVideoAdmin(){
+  document.getElementById('video-admin-overlay').classList.add('show');
+  document.getElementById('vadmin-login').style.display='flex';
+  document.getElementById('vadmin-dashboard').style.display='none';
+  document.getElementById('vadmin-pass').value='';
+  document.body.style.overflow='hidden';
+}
+function closeVAdmin(){
+  document.getElementById('video-admin-overlay').classList.remove('show');
+  document.body.style.overflow='';
+}
+function checkVAdmin(){
+  if(document.getElementById('vadmin-pass').value===VADMIN_PASS){
+    document.getElementById('vadmin-login').style.display='none';
+    document.getElementById('vadmin-dashboard').style.display='block';
+    renderVAdminList();
+  } else { alert('كلمة السر غلط 🔐'); }
+}
+function vadAddVideo(){
+  const title=document.getElementById('vad-title').value.trim();
+  const url=document.getElementById('vad-url').value.trim();
+  if(!title||!url){alert('أدخل العنوان والرابط');return;}
+  CONFIG.castleVideos.push({title,url,type:'link'});
+  saveConfig();
+  document.getElementById('vad-title').value='';
+  document.getElementById('vad-url').value='';
+  renderVAdminList();
+  alert('✅ تم إضافة الفيديو!');
+}
+function vadUploadVideo(e){
+  const file=e.target.files[0]; if(!file) return;
+  const title=document.getElementById('vad-upload-title').value.trim()||file.name.replace(/\.[^/.]+$/,'');
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    CONFIG.castleVideos.push({title,url:ev.target.result,type:'file'});
+    saveConfig(); renderVAdminList();
+    document.getElementById('vad-upload-title').value='';
+    e.target.value='';
+    alert('✅ تم رفع الفيديو!');
+  };
+  reader.readAsDataURL(file);
+}
+function vadDeleteVideo(i){
+  if(!confirm('حذف الفيديو؟'))return;
+  CONFIG.castleVideos.splice(i,1); saveConfig(); renderVAdminList();
+}
+function renderVAdminList(){
+  const list=document.getElementById('vadmin-video-list');
+  document.getElementById('vad-count').textContent=CONFIG.castleVideos.length;
+  if(!CONFIG.castleVideos.length){list.innerHTML='<div style="color:rgba(245,230,200,0.28);font-family:\'Cinzel\',serif;font-size:0.75rem;text-align:center;padding:20px;">لا توجد فيديوهات بعد</div>';return;}
+  list.innerHTML='';
+  CONFIG.castleVideos.forEach((v,i)=>{
+    const el=document.createElement('div'); el.className='vadmin-video-item';
+    el.innerHTML=`<span style="font-size:1.3rem;">${v.type==='file'?'📁':'🔗'}</span><div class="vadmin-video-info"><div class="vadmin-video-title">${v.title}</div><div class="vadmin-video-url">${v.url.length>60?v.url.substring(0,60)+'...':v.url}</div></div><button class="vadmin-btn vadmin-btn-danger" onclick="vadDeleteVideo(${i})" style="padding:6px 12px;font-size:0.75rem;">حذف</button>`;
+    list.appendChild(el);
+  });
+}
+function saveVAdminToLocal(){ saveConfig(); alert('✅ تم الحفظ!'); }
+function vadChangePass(){
+  const np=document.getElementById('vad-new-pass').value.trim();
+  if(!np||np.length<4){alert('كلمة السر قصيرة جداً (4 أحرف على الأقل)');return;}
+  VADMIN_PASS=np; localStorage.setItem('karena_vadmin_pass',np);
+  document.getElementById('vad-new-pass').value='';
+  alert('✅ تم تغيير كلمة السر!');
+}
+
+// ===== CHAT ROOM =====
+// Uses localStorage as shared-like storage (all on same device see all messages)
+// For real multi-user: integrate Firebase or similar
+let chatMessages = JSON.parse(localStorage.getItem('karena_chat')||'[]');
+const CHAT_MAX = 100;
+const AVATARS = ['🏰','⚔️','🛡️','🗡️','🔥','💎','👑','⚡','🌟','🏆','🐉','🌙'];
+
+function saveChatMessages(){
+  // Keep last 100
+  if(chatMessages.length > CHAT_MAX) chatMessages = chatMessages.slice(-CHAT_MAX);
+  localStorage.setItem('karena_chat', JSON.stringify(chatMessages));
+}
+
+function getMyUsername(){ return localStorage.getItem('karena_chat_user') || ''; }
+function setMyUsername(n){ localStorage.setItem('karena_chat_user', n); }
+
+function renderChatMessages(){
+  const container = document.getElementById('chat-messages');
+  const myUser = getMyUsername();
+  chatMessages = JSON.parse(localStorage.getItem('karena_chat')||'[]');
+  
+  if(chatMessages.length === 0){
+    container.innerHTML = '<div class="chat-empty"><span class="chat-empty-icon">🐉</span>كن أول من يكتب رسالة في غرفة الملكة!</div>';
+    document.getElementById('msg-count-badge').textContent = '0 رسالة';
+    return;
+  }
+
+  container.innerHTML = '';
+  chatMessages.forEach((msg, i) => {
+    const isOwn = msg.username === myUser && myUser;
+    const avatarIdx = Math.abs(hashStr(msg.username||'?')) % AVATARS.length;
+    const avatar = AVATARS[avatarIdx];
+    const time = new Date(msg.ts).toLocaleTimeString('ar-EG', {hour:'2-digit',minute:'2-digit'});
+
+    const msgEl = document.createElement('div');
+    msgEl.className = 'chat-msg' + (isOwn ? ' own' : '');
+    msgEl.style.animationDelay = Math.min(i * 0.03, 0.3) + 's';
+    msgEl.innerHTML = `
+      <div class="chat-avatar">${avatar}</div>
+      <div class="chat-bubble-wrap">
+        <div class="chat-username">${escHtml(msg.username||'مجهول')}</div>
+        <div class="chat-bubble">${escHtml(msg.text)}</div>
+        <div class="chat-time">${time}</div>
+      </div>
+    `;
+    container.appendChild(msgEl);
+  });
+
+  document.getElementById('msg-count-badge').textContent = chatMessages.length + ' رسالة';
+  setTimeout(() => container.scrollTop = container.scrollHeight, 50);
+}
+
+function hashStr(s){ let h=0; for(let i=0;i<s.length;i++)h=(Math.imul(31,h)+s.charCodeAt(i))|0; return h; }
+function escHtml(t){ return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function sendMessage(){
+  const input = document.getElementById('chat-input');
+  const nameInput = document.getElementById('chat-username');
+  const text = input.value.trim();
+  const username = nameInput.value.trim() || 'فاتح مجهول';
+
+  if(!text) return;
+  if(text.length > 300){ alert('الرسالة طويلة جداً (300 حرف كحد أقصى)'); return; }
+
+  setMyUsername(username);
+
+  const msg = { username, text, ts: Date.now(), id: Math.random().toString(36).substr(2,9) };
+  chatMessages = JSON.parse(localStorage.getItem('karena_chat')||'[]');
+  chatMessages.push(msg);
+  saveChatMessages();
+
+  input.value = '';
+  input.style.height = 'auto';
+  renderChatMessages();
+
+  // Fire spark on send
+  const sendBtn = document.querySelector('.chat-send-btn');
+  const rect = sendBtn.getBoundingClientRect();
+  for(let i=0;i<6;i++) spawnFire(rect.left+rect.width/2, rect.top, (Math.random()-.5)*6, -3, true);
+
+  // Close emoji picker
+  document.getElementById('emoji-picker').classList.remove('show');
+}
+
+function handleChatKey(e){
+  if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); sendMessage(); }
+}
+
+function autoGrow(el){
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+}
+
+function toggleEmojiPicker(){
+  document.getElementById('emoji-picker').classList.toggle('show');
+}
+
+function addEmoji(emoji){
+  const input = document.getElementById('chat-input');
+  input.value += emoji;
+  input.focus();
+}
+
+// Pre-fill username
+window.addEventListener('load', () => {
+  const saved = getMyUsername();
+  if(saved) document.getElementById('chat-username').value = saved;
+});
+
+// Poll for new messages every 3 seconds (simulates multi-user)
+function pollChat(){
+  const prev = chatMessages.length;
+  chatMessages = JSON.parse(localStorage.getItem('karena_chat')||'[]');
+  if(chatMessages.length !== prev) renderChatMessages();
+}
+setInterval(pollChat, 3000);
+
+// Init chat
+renderChatMessages();
+
+// ===== INIT =====
+updateResourceLabels();
+calcAll();
+renderPlans();
+renderGallery();
+</script>
+</body>
+</html>
